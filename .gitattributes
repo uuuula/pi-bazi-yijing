@@ -1,0 +1,20 @@
+# 统一换行：源码与文档一律 LF（跨平台一致，避免 CRLF 混入 SKILL.md 导致解析差异）
+* text=auto eol=lf
+
+# Windows 专有脚本必须 CRLF（cmd / cscript 对 LF 会跳标签失灵）
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+*.vbs  text eol=crlf
+
+# 二进制：不做换行转换与 diff
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.pdf  binary
+*.zip  binary
+*.wasm binary
+
+# 生成产物：不参与 diff 统计
+release/** linguist-generated
+*.min.js linguist-generated

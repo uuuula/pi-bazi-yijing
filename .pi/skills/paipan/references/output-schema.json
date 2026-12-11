@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "YijingAnalysisRecord",
+  "type": "object",
+  "required": [
+    "system",
+    "method",
+    "inputs",
+    "calculation_status"
+  ],
+  "properties": {
+    "system": {
+      "type": "string"
+    },
+    "method": {
+      "type": "string"
+    },
+    "inputs": {
+      "type": "object"
+    },
+    "calculation_status": {
+      "enum": [
+        "complete",
+        "partial",
+        "not_calculated"
+      ]
+    },
+    "engine": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "ruleset": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_references": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "interpretation": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}

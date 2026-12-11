@@ -1,0 +1,49 @@
+{
+  "name": "pi-bazi-yijing",
+  "version": "1.0.0",
+  "description": "八字命理与易学技能套件（Pi 技能包）：八字/紫微/六爻/梅花/奇门/神煞/择日的确定性排盘与查表引擎 + 起名筛选 + 解读规程 + 报告交付。代码算事实，AI 只解读。",
+  "keywords": [
+    "pi-package",
+    "bazi",
+    "ziwei",
+    "liuyao",
+    "qimen",
+    "yijing",
+    "divination",
+    "chinese-astrology"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18",
+    "python": ">=3.9 (可选，仅真太阳时链路)"
+  },
+  "pi": {
+    "skills": [
+      "./.pi/skills"
+    ]
+  },
+  "files": [
+    ".pi/skills",
+    ".pi/engines/bazi-ts",
+    ".pi/engines/bazi-solar",
+    ".pi/engines/qimen-node",
+    ".pi/lib",
+    "README.md",
+    "INSTALL.md",
+    "THIRD_PARTY.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "lunar-typescript": "^1.8.6",
+    "qimen-dunjia": "3.1.0",
+    "@spensercai/qimen-wasm": "0.2.1"
+  },
+  "scripts": {
+    "test": "node scripts/verify.mjs --all",
+    "test:paipan": "node .pi/skills/paipan/scripts/test.mjs --all",
+    "test:all": "node .pi/skills/liuyao/scripts/test.mjs && node .pi/skills/qimen/scripts/test.mjs && node .pi/skills/yijing-classics/scripts/test_zhouyi.mjs && node .pi/skills/shensha/scripts/test.mjs && node .pi/skills/naming/scripts/test.mjs && node .pi/skills/zeri/scripts/test.mjs && node .pi/skills/baogao/scripts/test.mjs && node .pi/skills/paipan/scripts/test.mjs --all",
+    "verify": "node scripts/verify.mjs --all",
+    "postinstall": "node scripts/postinstall.mjs",
+    "package": "node scripts/package.mjs"
+  }
+}

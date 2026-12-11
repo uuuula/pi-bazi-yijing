@@ -1,0 +1,40 @@
+# ── 依赖与构建产物（可重建）──
+# 上游引擎自带的 git 历史：改名保留供核对，不入库
+.git-upstream/
+
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+release/
+
+# ── 个人数据：案例/ 内容不入库、不发布（只留骨架与 README）──
+案例/*/*
+!案例/README.md
+!案例/*/.gitkeep
+# 个人台账与本地验证报告（含真实姓名/生辰）：绝不入库
+验证报告.md
+.pi/sessions/
+.pi/worktrees/
+*.pdf
+*.zip
+
+# ── 抓取缓存（统一在根 .cache/，全部可重建）──
+#   .cache/yijing-classics/wikisource/  经文原文（build_zhouyi.py）
+#   .cache/naming/raw/                  起名语料原文（build-data.mjs）
+.cache/
+# 全唐诗增量语料：本地构建，不入库
+.pi/skills/naming/data/corpus-tang.json
+
+# ── 本地设置 ──
+.pi/settings.local.json
+.pi/launch.json
+
+# ── 归档（历史备份，不参与运行）──
+归档/
+
+# ── 临时文件兜底：工作区根目录下划线开头的调试产物不提交 ──
+/_*
+
+# 个人数据脱敏检查表（本机专用，不入库）
+.pi/sensitive-terms.txt

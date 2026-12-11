@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{SUBTITLE}}">
+<style>
+/* ───────── 主题变量 ───────── */
+:root, [data-theme="paper"] {
+  --bg:#FBF7EF; --ink:#2C2A26; --title:#8C3A2B; --sub:#A9744A; --accent:#C1784B;
+  --divider:#DFCBA9; --card:#F3E9D8; --card2:#EADFCA; --warn:#B4341C; --good:#3F6B4A;
+  --gray:#8C877C; --bar:#3A3630; --shadow:0 1px 0 rgba(0,0,0,.04);
+}
+[data-theme="ink"] {
+  --bg:#F6F7F8; --ink:#28303A; --title:#2F5468; --sub:#5B7E92; --accent:#7FA0B2;
+  --divider:#C9D6DE; --card:#E8EFF3; --card2:#DCE7EE; --warn:#A8402F; --good:#3F6B4A;
+  --gray:#8A949C; --bar:#33454F;
+}
+[data-theme="night"] {
+  --bg:#1E2126; --ink:#DCD8CF; --title:#E2A46B; --sub:#B9A98F; --accent:#8FA6B8;
+  --divider:#3A4048; --card:#282D34; --card2:#2F353D; --warn:#E0765C; --good:#84B08A;
+  --gray:#7C848E; --bar:#CFCBC2; --shadow:none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { --bg:#1E2126; --ink:#DCD8CF; --title:#E2A46B; --sub:#B9A98F;
+    --accent:#8FA6B8; --divider:#3A4048; --card:#282D34; --card2:#2F353D; --warn:#E0765C;
+    --good:#84B08A; --gray:#7C848E; --bar:#CFCBC2; }
+}
+
+/* ───────── 版式 ───────── */
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; }
+body {
+  margin:0 auto; padding:20px 18px 60px; max-width:720px; background:var(--bg); color:var(--ink);
+  font:16px/1.95 "PingFang SC","Microsoft YaHei","Source Han Sans SC",system-ui,sans-serif;
+  letter-spacing:.01em;
+}
+h1,h2,h3 { line-height:1.4; margin:0; font-weight:700; }
+p { margin:0 0 14px; }
+a { color:var(--accent); }
+code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.9em; color:var(--sub); }
+
+/* 主题切换 */
+.switch { position:sticky; top:0; z-index:9; display:flex; gap:8px; justify-content:flex-end;
+  padding:6px 0 10px; background:linear-gradient(var(--bg) 70%, transparent); }
+.switch button { font:13px/1 inherit; padding:7px 11px; border:1px solid var(--divider);
+  border-radius:999px; background:var(--card); color:var(--ink); cursor:pointer; }
+.switch button[aria-pressed="true"] { background:var(--title); color:var(--bg); border-color:var(--title); }
+
+/* 封面 */
+.cover { border:2px solid var(--accent); border-radius:4px; padding:34px 20px 26px; text-align:center;
+  position:relative; margin-bottom:26px; }
+.cover::after { content:""; position:absolute; inset:6px; border:1px solid var(--divider);
+  border-radius:2px; pointer-events:none; }
+.eyebrow { font-size:13px; letter-spacing:.35em; color:var(--gray); margin-bottom:14px; }
+.cover h1 { font-size:30px; color:var(--title); letter-spacing:.04em; }
+.cover .rule { width:74px; height:2px; background:var(--accent); margin:18px auto 22px; }
+.meta { font-size:13.5px; color:var(--sub); line-height:1.95; margin-top:16px; }
+.meta div + div { margin-top:2px; }
+.oneline { font-size:15px; color:var(--sub); margin-top:14px; }
+.disclaim { font-size:12px; color:var(--gray); margin-top:18px; }
+
+/* 卦象 */
+/* flex 子元素必须 min-width:0，否则整行撑破窄屏（这是上一版横向溢出的真凶） */
+.hexa { display:flex; flex-direction:column; gap:9px; margin:6px auto 2px; width:min(340px,100%); }
+.hexa .row { display:flex; align-items:center; gap:8px; min-width:0; }
+.hexa .god { width:2.2em; text-align:right; font-size:12px; color:var(--gray); flex:none; }
+.hexa .sh  { width:1em; font-size:12px; font-weight:700; color:var(--title); flex:none; }
+.hexa .bar { flex:1 1 44px; min-width:44px; height:9px; border-radius:2px; background:var(--bar); }
+.hexa .row.yin .bar { background:linear-gradient(90deg,var(--bar) 0 47%,transparent 47% 53%,var(--bar) 53% 100%); }
+.hexa .row.moving .bar { background:var(--warn); }
+.hexa .row.moving.yin .bar { background:linear-gradient(90deg,var(--warn) 0 47%,transparent 47% 53%,var(--warn) 53% 100%); }
+.hexa .mark { font-size:11.5px; color:var(--warn); font-weight:700; flex:none; }
+.hexa .name { font-size:13px; flex:0 1 auto; min-width:0; white-space:nowrap; }
+.hexa .note { font-size:11.5px; color:var(--warn); font-weight:700; flex:none; white-space:nowrap; }
+.role-官鬼{color:var(--warn)} .role-妻财{color:var(--good)} .role-父母{color:var(--sub)}
+.role-子孙{color:var(--accent)} .role-兄弟{color:var(--gray)}
+.hexa-cap { text-align:center; font-size:13px; color:var(--sub); margin-top:12px; }
+.hexa-fu { text-align:center; font-size:12.5px; color:var(--gray); margin-top:4px; }
+
+/* 章节 */
+.sec { display:flex; align-items:center; gap:10px; margin:34px 0 4px; }
+.sec .badge { flex:none; width:28px; height:28px; border-radius:6px; background:var(--title);
+  color:var(--bg); font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+.sec h2 { font-size:20px; color:var(--title); }
+.sec-line { height:1px; background:var(--divider); margin:8px 0 18px; }
+h3 { font-size:16.5px; color:var(--sub); margin:22px 0 8px; }
+
+/* 卡片 */
+.card { background:var(--card2); border-left:4px solid var(--accent); border-radius:8px;
+  padding:14px 16px; margin:14px 0; box-shadow:var(--shadow); }
+.card p:last-child { margin-bottom:0; }
+.card.hero { background:var(--card); border-left-color:var(--warn); font-size:17px;
+  font-weight:700; color:var(--title); }
+.card.warn { border-left-color:var(--warn); }
+.card.warn::before { content:"▲ "; color:var(--warn); font-weight:700; }
+
+/* 行内强调 */
+.lab { color:var(--accent); font-weight:700; }
+.time { color:var(--title); font-weight:700; }
+strong { color:var(--title); }
+
+/* 列表 */
+ul,ol { margin:0 0 14px; padding-left:22px; }
+li { margin:6px 0; }
+ul li::marker { color:var(--accent); }
+ol li::marker { color:var(--title); font-weight:700; }
+
+/* 表格 */
+.tw { overflow-x:auto; margin:14px 0; }
+table { border-collapse:collapse; width:100%; font-size:14px; }
+th { background:var(--title); color:var(--bg); text-align:left; padding:9px 10px; font-weight:700; }
+td { border-bottom:1px solid var(--divider); padding:9px 10px; vertical-align:top; }
+tbody tr:nth-child(even) { background:var(--card); }
+td:first-child { font-weight:700; color:var(--title); }
+
+hr { border:0; height:1px; background:var(--divider); width:46%; margin:26px auto; }
+
+/* 窄屏（手机）保护：卦象条改成弹性宽度，表格允许横滑，正文不留固定宽 */
+@media (max-width:480px) {
+  body { padding:16px 14px 50px; font-size:15.5px; }
+  .cover { padding:26px 14px 22px; }
+  .cover h1 { font-size:26px; }
+  .hexa { gap:7px; }
+  .hexa .row { gap:6px; }
+  .hexa .name { font-size:12px; }
+  table { font-size:13px; }
+  th, td { padding:7px 8px; }
+}
+html, body { max-width:100%; }
+img, table, .tw { max-width:100%; }
+body { overflow-x:hidden; }
+footer { margin-top:34px; text-align:center; font-size:12.5px; color:var(--gray); line-height:1.9; }
+
+/* 打印 */
+@media print {
+  body { max-width:none; padding:0; }
+  .switch { display:none; }
+  .card, .cover, table, .hexa { break-inside:avoid; }
+  .sec { break-after:avoid; }
+}
+</style>
+</head>
+<body>
+<div class="switch">
+  <button data-set="paper" aria-pressed="true">宣纸</button>
+  <button data-set="ink" aria-pressed="false">墨青</button>
+  <button data-set="night" aria-pressed="false">夜读</button>
+</div>
+
+<header class="cover">
+  <div class="eyebrow">{{EYEBROW}}</div>
+  <h1>{{TITLE}}</h1>
+  <div class="rule"></div>
+  {{HEXAGRAM}}
+  <div class="oneline">{{ONELINER}}</div>
+  <div class="meta">{{META}}</div>
+  <div class="disclaim">仅供传统文化研究与决策参考，不构成劳动、法律或财务建议</div>
+</header>
+
+<main>
+{{BODY}}
+</main>
+
+<footer>
+  <hr>
+  排盘：liuyao-cast.mjs / run-chart.js / calculate_bazi.py　·　解读：AI<br>
+  {{GENERATED}}
+</footer>
+
+<script>
+(function () {
+  var btns = document.querySelectorAll('.switch button');
+  var saved = null;
+  try { saved = localStorage.getItem('liuyao-theme'); } catch (e) {}
+  if (saved) apply(saved);
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () { apply(b.dataset.set);
+      try { localStorage.setItem('liuyao-theme', b.dataset.set); } catch (e) {} });
+  });
+  function apply(name) {
+    document.documentElement.setAttribute('data-theme', name);
+    btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.set === name)); });
+  }
+})();
+</script>
+</body>
+</html>

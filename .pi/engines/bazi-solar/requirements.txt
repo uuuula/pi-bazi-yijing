@@ -1,0 +1,2 @@
+# 本引擎只用 MIT 的 lunar-python 做历法；地名表为离线 JSON，无需联网
+lunar-python>=1.4.0

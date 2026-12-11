@@ -1,0 +1,11 @@
+{
+  "name": "qimen-skill-calculator",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "隔离安装第三方奇门排盘引擎（MIT），仅供本技能脚本调用；node_modules 不入库，丢失时在本目录 npm install",
+  "dependencies": {
+    "qimen-dunjia": "3.1.0",
+    "@spensercai/qimen-wasm": "0.2.1"
+  }
+}

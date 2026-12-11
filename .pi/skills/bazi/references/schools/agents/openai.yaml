@@ -1,0 +1,4 @@
+interface:
+  display_name: "xuemian168-bazi-skill"
+  short_description: "BaZi, Zi Wei, astrology, Qi Men, Liu Yao, compatibility, and timing skill"
+  default_prompt: "Use $bazi-skill in orchestrator-planner then multi-school master/orchestrator mode to synthesize a code-computed BaZi report with optional Zi Wei, Western astrology, Qi Men, or Liu Yao facts only when supplied."
