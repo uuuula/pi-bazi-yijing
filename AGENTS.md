@@ -178,7 +178,7 @@ node scripts/package.mjs      # 构建 release/，并做敏感内容扫描（个
 
 ## 9. 运行时
 
-- Node ≥ 18（开发环境实测 v26）；Python ≥ 3.9（实测 3.15）。
+- Node ≥ 18（开发环境实测 v26）；Python ≥ 3.9（实测 3.13.15，bazi-solar 的 .venv 建在其上）。
 - `numpy<2` **不要**再用：Python 3.15 无 wheel，且本套件不直接依赖 numpy。
 - pip 直连 pypi.org 常超时，用清华镜像；npm 可用 npmmirror。
 - 到 `nominatim.openstreetmap.org`、`zh.wikipedia.org` 不通：出生地走离线地名表，经文走本地已抓取的 JSON。
