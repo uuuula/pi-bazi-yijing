@@ -14,7 +14,7 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { renderHtml } from './render.mjs';
-import { repoRoot } from '../../../lib/paths.mjs';
+import { repoRoot, baziSolar } from '../../../lib/paths.mjs';
 import { checkCliYmdHms, checkAt, fail } from '../../../lib/check-input.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -22,7 +22,13 @@ const ROOT = repoRoot(here);
 const S = (...p) => path.join(ROOT, '.pi/skills', ...p);   // 技能脚本
 const E = (...p) => path.join(ROOT, '.pi/engines', ...p);  // 计算引擎（无 SKILL.md，不被 pi 加载）
 const argv = process.argv.slice(2);
-const get = (k, d = null) => { const a = argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
+const get = (k, d = null) => {
+  const eq = argv.find((x) => x.startsWith(`--${k}=`));
+  if (eq) return eq.slice(k.length + 3);
+  const idx = argv.indexOf(`--${k}`);
+  if (idx >= 0 && idx + 1 < argv.length && !argv[idx + 1].startsWith('--')) return argv[idx + 1];
+  return d;
+};
 const has = (k) => argv.includes(`--${k}`);
 
 const SYSTEMS = {
@@ -66,11 +72,10 @@ function parseJsonLoose(out) {
   return JSON.parse(out.slice(i, j + 1));
 }
 
-let SHENSHA_DAYUN = '';
-function shenshaLayer(pillars) {
+function shenshaLayer(pillars, dayunStr = '') {
   const extra = [];
   if (get('target-year')) extra.push(`--target-year=${get('target-year')}`);
-  if (has('dayun') && SHENSHA_DAYUN) extra.push('--dayun-list=' + SHENSHA_DAYUN);
+  if (has('dayun') && dayunStr) extra.push('--dayun-list=' + dayunStr);
   try {
     const d = JSON.parse(run(process.execPath, [S('shensha/scripts/shensha.mjs'), `--pillars=${pillars.join(',')}`, ...extra]));
     return d;
@@ -122,22 +127,31 @@ if (['bazi', 'ziwei', 'bazi-ziwei'].includes(system)) {
   const out = run(process.execPath, [path.join(calc, 'dist/run-chart.js'), ...engineArgs]);
   const full = parseJsonLoose(out);
   data = system === 'bazi' ? { bazi: full.bazi } : system === 'ziwei' ? { ziwei: full.ziwei } : full;
-  engine = { name: 'dzcmemory run-chart.ts', path: 'calculator/dist/run-chart.js', ruleset: 'clock-time-no-solar-correction' };
-  inputs = { 公历或农历: has('lunar') ? (has('leap-month') ? '农历（闰月）' : '农历') : '公历', 年月日时分: [get('year'), get('month'), get('day'), get('hour'), get('minute')].join('-'), 性别: get('gender'), 时间口径: '钟表时间（本引擎不做真太阳时/经度校正）' };
-  notes.push('时区：按钟表时间排盘，未做真太阳时校正；出生地经度差大时，时柱可能不同。');
-  notes.push('紫微流派：中州派十八星 + 飞化，不含流派可选切换。');  const ps = ['year', 'month', 'day', 'hour'].map((k) => full.bazi.siZhu[k].gan + full.bazi.siZhu[k].zhi);
-  SHENSHA_DAYUN = (full.bazi.dayun || []).map((x) => `${x.ganZhi.gan}${x.ganZhi.zhi}@${x.startAge}-${x.endAge}`).join(',');
-  data.神煞层 = shenshaLayer(ps);
+  // 真太阳时是否真的生效，以引擎自报的 input.solarTime.applied 为准（只有 --longitude 会触发，
+  // 仅给 --birth-place 时 TS 引擎不做校正；别用参数猜）
+  const usedSolarTime = full.input?.solarTime?.applied === true;
+  engine = {
+    name: 'dzcmemory run-chart.ts',
+    path: 'calculator/dist/run-chart.js',
+    ruleset: usedSolarTime ? 'true-solar-time-geoloc' : 'clock-time-no-solar-correction',
+  };
+  inputs = {
+    公历或农历: has('lunar') ? (has('leap-month') ? '农历（闰月）' : '农历') : '公历',
+    年月日时分: [get('year'), get('month'), get('day'), get('hour'), get('minute')].join('-'),
+    性别: get('gender'),
+    时间口径: usedSolarTime ? '真太阳时（TS 引擎按出生地经度校正）' : '钟表时间（未做真太阳时/经度校正）',
+  };
+  if (usedSolarTime) notes.push('时区：已按出生地/经度做真太阳时校正（未计均时差）。');
+  else notes.push('时区：按钟表时间排盘，未做真太阳时校正；出生地经度差大时，时柱可能不同。');
+  notes.push('紫微流派：中州派十八星 + 飞化，不含流派可选切换。');
+  const ps = ['year', 'month', 'day', 'hour'].map((k) => full.bazi.siZhu[k].gan + full.bazi.siZhu[k].zhi);
+  const dayunStr = (full.bazi.dayun || []).map((x) => `${x.ganZhi.gan}${x.ganZhi.zhi}@${x.startAge}-${x.endAge}`).join(',');
+  data.神煞层 = shenshaLayer(ps, dayunStr);
   notes.push('神煞按通行表查算；天乙贵人等存在流派异表，遇分歧以所注查法为准。');
 } else if (system === 'bazi-py' || system === 'bazi-solar') {
-  const py = E('bazi-solar');
-  const exe = (() => {
-    for (const p of [path.join(py, '.venv/Scripts/python.exe'), path.join(py, '.venv/bin/python')]) if (fs.existsSync(p)) return p;
-    const legacy = E('bazi-py');
-    for (const p of [path.join(legacy, '.venv/Scripts/python.exe'), path.join(legacy, '.venv/bin/python')]) if (fs.existsSync(p)) return p;
-    return 'python';
-  })();
-  const payloadObj = { year: +get('year'), month: +get('month'), day: +get('day'), hour: +get('hour'), minute: +get('minute'), gender: get('gender', '').startsWith('f') ? 'F' : 'M', birth_place: get('place') };
+  const { dir: py, python: exe } = baziSolar(here);
+  const isFemale = /^(f|female|女)$/i.test(String(get('gender', '')).trim());
+  const payloadObj = { year: +get('year'), month: +get('month'), day: +get('day'), hour: +get('hour'), minute: +get('minute'), gender: isFemale ? 'F' : 'M', birth_place: get('place') };
   // 地名查不到时可直接给坐标，绕开离线地名表
   if (get('latitude')) payloadObj.latitude = +get('latitude');
   if (get('longitude')) payloadObj.longitude = +get('longitude');
@@ -175,10 +189,11 @@ if (['bazi', 'ziwei', 'bazi-ziwei'].includes(system)) {
   }
   engine = { name: 'bazi-solar/chart.py', path: '.venv python', ruleset: 'true-solar-time-geoloc' };
   inputs = { 输入: payload, 时间口径: '真太阳时（按出生地经纬度校正）' };
-  notes.push('真太阳时按 (经度 - 基准经度120°) × 4 分钟校正，未计均时差；出生地查离线地名表，查不到会报错而不是猜坐标。');  const oc = data.original_chart || {};
+  notes.push('真太阳时按 (经度 - 基准经度120°) × 4 分钟校正，未计均时差；出生地查离线地名表，查不到会报错而不是猜坐标。');
+  const oc = data.original_chart || {};
   const ps = ['year', 'month', 'day', 'hour'].map((k) => (oc[k + '_pillar']?.tian_gan?.value || '') + (oc[k + '_pillar']?.di_zhi?.value || ''));
-  SHENSHA_DAYUN = ((data.life_cycle || {}).da_yun_list || []).map((x) => `${x.gan_zhi}@${x.start_age}-${x.end_age}`).join(',');
-  data.神煞层 = ps.every((x) => x.length === 2) ? shenshaLayer(ps) : { calculation_status: 'not_calculated', note: '未能从真太阳时引擎输出里取出四柱，神煞层未查表' };
+  const dayunStr = ((data.life_cycle || {}).da_yun_list || []).map((x) => `${x.gan_zhi}@${x.start_age}-${x.end_age}`).join(',');
+  data.神煞层 = ps.every((x) => x.length === 2) ? shenshaLayer(ps, dayunStr) : { calculation_status: 'not_calculated', note: '未能从真太阳时引擎输出里取出四柱，神煞层未查表' };
   notes.push('神煞按本引擎四柱（真太阳时口径）查表；与钟表时间口径的神煞可能不同。');
 } else if (system === 'liuyao' || system === 'meihua') {
   // 未显式给 --method 时：有 --lines 就摇钱，没 --lines 就走时间卦（与 --list 的说明一致）

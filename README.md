@@ -10,10 +10,10 @@
 
 让 AI 谈命理时**先有可核对的盘**，再谈解释：
 
-- 排盘有 622 项自动断言守着（四柱/纳甲/九宫/爻题/神煞逐项校验，两套独立引擎互校）。
+- 排盘有 623 项自动断言守着（四柱/纳甲/九宫/爻题/神煞逐项校验，两套独立引擎互校）。
 - 引经文只引引擎给的字段，查不到就是 `null`，不会编造。
 - 每个结论都能指回盘面字段；没算的项（应期定量、墓库细分、卦身…）明确写「未计算」。
-- 一次占事留四件套：`卦盘.json`（引擎原样）+ `盘面.html`（核对用）+ `解读.md`（解读）+ `复盘.md`（事后复盘）。
+- 一次占事留四件套：`数据/卦盘.json`（引擎原样）+ `盘面.html`（核对用）+ `解读.md`（解读）+ `复盘.md`（事后复盘）。
 
 ## 11 个技能
 
@@ -51,8 +51,8 @@ python -m venv .pi/engines/bazi-solar/.venv
 .pi/engines/bazi-solar/.venv/Scripts/python -m pip install -r .pi/engines/bazi-solar/requirements.txt
 
 npm test                          # 21 项全技能体检（11 个技能各跑一条真实链路 + 脱敏扫描）
-npm run test:paipan               # 44 项排盘冒烟（含 Python 真太阳时链路）
-npm run test:all                  # 622 项全量断言
+npm run test:paipan               # 45 项排盘冒烟（含 Python 真太阳时链路）
+npm run test:all                  # 623 项全量断言
 ```
 
 作为 **Pi 包**安装：
@@ -83,7 +83,7 @@ pi install git:github.com/<owner>/pi-bazi-yijing
 ├── scripts/               postinstall / package（构建可发布目录）
 ├── package.json           Pi 包清单（pi.skills 指向 .pi/skills）
 ├── THIRD_PARTY.md         第三方许可证清单（全部可再分发）
-└── 占事/                  每次占事的产物（默认不入库）
+└── 案例/                  每次占事与命例的产物（默认不入库）
 ```
 
 ## 版本库

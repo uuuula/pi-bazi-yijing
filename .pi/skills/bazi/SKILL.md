@@ -53,7 +53,7 @@ node "$SUITE_DIR/.pi/skills/paipan/scripts/paipan.mjs" --system=bazi-solar \
 | `references/engines-solar.md` | Python 引擎（真太阳时）参数、字段、真太阳时实现、地名表维护 |
 | `references/reading.md` | 子平 + 新派断法提示词（原 bazi-prompt） |
 | `references/schools-overview.md` | **流派速览与会诊规矩**（自带，随包分发） |
-| `references/schools/` | 16+ 流派角色卡与主理官编排（**本地可选资料**，未随发布包分发；不存在时跳过，不要假装读过） |
+| `references/schools/` | 16+ 流派角色卡与主理官编排（已按 Apache-2.0 随包分发） |
 | `references/kline.md` | K 线运势 JSON 的生成与校验流程 |
 | `prompts/bazi-prompt.md` | 单盘断法提示词（可直接喂给模型） |
 | `prompts/zonghe-poster.md` | 八字 × 紫微 交叉印证海报的 JSON schema |

@@ -200,6 +200,8 @@ if (withAll) {
     const oc = j.data.original_chart; // bazi-solar 用英文柱名字段
     const p = ['year_pillar', 'month_pillar', 'day_pillar', 'hour_pillar']
       .map((k) => oc[k].tian_gan.value + oc[k].di_zhi.value).join(' ');
+    const g = j.data.gender || j.data.original_chart?.gender;
+    if (g && !/^F|female|女$/i.test(String(g))) return { ok: false, why: `传 --gender=F 但引擎性别=${g}` };
     return { note: p };
   });
 }

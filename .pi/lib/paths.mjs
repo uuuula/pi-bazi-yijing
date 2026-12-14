@@ -4,7 +4,7 @@
  * 布局（发布版与开发版一致）：
  *   <root>/.pi/skills/<技能>/         技能（SKILL.md + scripts + references）
  *   <root>/.pi/engines/bazi-ts/       TS 八字紫微引擎
- *   <root>/.pi/engines/bazi-py/       Python 八字引擎
+ *   <root>/.pi/engines/bazi-solar/    Python 真太阳时八字引擎
  *   <root>/.pi/engines/qimen-node/    奇门第三方引擎的封装目录
  *   <root>/node_modules/              也可以把依赖装在套件根（发布版推荐）
  *
@@ -109,7 +109,7 @@ export function qimenEngine(start = process.cwd()) {
   return { dir, entry: path.join(dir, pkg.main || 'index.js'), version: pkg.version, license: pkg.license };
 }
 
-/** Python 八字引擎（真太阳时）+ 解释器：优先自带的 bazi-solar，其次本地遗留的 bazi-py，最后系统 python */
+/** Python 八字引擎（真太阳时）+ 解释器：优先 .venv，其次 BAZI_PYTHON，最后系统 python */
 export function baziSolar(start = process.cwd()) {
   const root = repoRoot(start);
   const candidates = ['bazi-solar'].map((n) => path.join(root, '.pi', 'engines', n))
@@ -122,7 +122,7 @@ export function baziSolar(start = process.cwd()) {
     ...(process.env.BAZI_PYTHON ? [process.env.BAZI_PYTHON] : []),
   ];
   const python = pyCands.find((p) => fs.existsSync(p)) || null;
-  return { dir, python: python || 'python3' };
+  return { dir, python: python || (process.platform === 'win32' ? 'python' : 'python3') };
 }
 
 /** TS 八字引擎的 dist 入口 */

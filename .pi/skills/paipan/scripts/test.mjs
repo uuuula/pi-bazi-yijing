@@ -94,6 +94,8 @@ eq('2月30日 → 被拒且不爆栈', [r2.code, /只有 28 天/.test(r2.err)], 
 let r3 = invoke(['--system=bazi', ...B, '--gender=abc']);
 eq('性别非法 → 被拒', [r3.code, /--gender/.test(r3.err)], [2, true]);
 let r4 = invoke(['--system=bazi', ...B, '--gender=male', '--target-year=abc']);
+let r4b = invoke(['--system=liuyao', '--at=2026-01-01T09:30:99garbage']);
+eq('at 带非法后缀 → 被拒', [r4b.code, /--at 格式/.test(r4b.err)], [2, true]);
 eq('target-year 非法 → 被拒', [r4.code, /四位公元年/.test(r4.err)], [2, true]);
 
 // 六爻不给 --method：有 --lines 走摇钱，没 --lines 走时间卦

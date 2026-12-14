@@ -96,8 +96,8 @@ cd pi-bazi-yijing && pi
 
 ```bash
 npm test           # 21 项全技能体检：11 个技能各一条真实链路 + SKILL.md 引用 + 入库脱敏检查
-npm run test:paipan # 44 项：7 条链路 JSON+HTML 冒烟 + 输入校验（含 Python 引擎）
-npm run test:all   # 622 项：六爻28 + 奇门40 + 经文326 + 神煞75 + 起名29 + 择日39 + 交付41 + 排盘44
+npm run test:paipan # 45 项：7 条链路 JSON+HTML 冒烟 + 输入校验（含 Python 引擎）
+npm run test:all   # 623 项：六爻28 + 奇门40 + 经文326 + 神煞75 + 起名29 + 择日39 + 交付41 + 排盘45
 ```
 
 全绿说明环境完好。单项也可以跑：

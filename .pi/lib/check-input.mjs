@@ -57,7 +57,7 @@ export function checkYmdHms(p, minYear = 1900) {
  */
 export function checkAt(at, minYear = 1900) {
   if (!at) fail('必须给 --at=YYYY-MM-DDTHH:MM');
-  const m = String(at).match(/^(\d{4})-(\d{1,2})-(\d{1,2})[T ](\d{1,2})(?::(\d{1,2}))?/);
+  const m = String(at).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})[T ](\d{1,2})(?::(\d{1,2}))?$/);
   if (!m) fail(`--at 格式应为 2026-12-08T11:21，收到 ${at}`);
   return checkYmdHms(
     { year: +m[1], month: +m[2], day: +m[3], hour: +m[4], minute: m[5] === undefined ? 0 : +m[5] },

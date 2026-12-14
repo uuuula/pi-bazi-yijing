@@ -68,9 +68,9 @@ python -m venv .pi/engines/bazi-solar/.venv
 
 # ── 测试（改动后必跑）──
 npm test                 # 21 项全技能体检（= npm run verify）
-npm run test:paipan      # 44 项排盘冒烟（原来的 npm test）：7 条链路 JSON+HTML 冒烟 + 输入校验（含 Python）
+npm run test:paipan      # 45 项排盘冒烟（原来的 npm test）：7 条链路 JSON+HTML 冒烟 + 输入校验（含 Python）
 npm run verify             # 21 项全技能体检（11 技能链路 + SKILL.md 引用 + 入库脱敏扫描）
-npm run test:all         # 622 项：28+40+326+75+29+39+41+44
+npm run test:all         # 623 项：28+40+326+75+29+39+41+45
 
 # ── 排盘 ──
 node .pi/skills/paipan/scripts/paipan.mjs --list
@@ -164,7 +164,7 @@ node scripts/package.mjs      # 构建 release/，并做敏感内容扫描（个
 | `.pi/skills/zeri/scripts/test.mjs` | 39 | 逐日事实与 lunar-typescript 互校、建除判定式复算、每张固定规则表必须命中、分数合成、三娘煞只对婚嫁 |
 | `.pi/skills/baogao/scripts/test.mjs` | 41 | 默认口径、两版制、结构提示、四主题出页、poster 截断、参数校验、路径脱敏、海报模板 |
 | `.pi/skills/fengshui/`（文档型，无脚本） | — | 无断言：`npm run verify` 只查 references 齐备；解读质量不设自动断言 |
-| `.pi/skills/paipan/scripts/test.mjs` | 32 / 44(`--all`) | 7 条链路 JSON+HTML 冒烟 + 输入校验、缺依赖提示、`--case` 绝对路径、默认起卦方式、闰月换算 |
+| `.pi/skills/paipan/scripts/test.mjs` | 40 / 45(`--all`) | 7 条链路 JSON+HTML 冒烟 + 输入校验、缺依赖提示、`--case` 绝对路径、默认起卦方式、闰月换算 |
 
 **验证哲学**：盘面由代码产出，测试断言的是「结构不变量 + 与第二套独立实现一致」，不是对拍某个标准答案。
 
