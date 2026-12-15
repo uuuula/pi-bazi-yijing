@@ -1,8 +1,8 @@
 /**
  * 八字神煞 / 空亡 / 纳音 / 十二长生 事实层（确定性表格，供 AI 解读时引用）
  *
- *   node .pi/skills/bazi-shensha/scripts/shensha.mjs --pillars=己卯,丙子,戊午,戊午
- *   node .pi/skills/bazi-shensha/scripts/shensha.mjs --year=1989 --month=4 --day=9 --hour=17 --minute=40 --gender=female
+ *   node .pi/skills/shensha/scripts/shensha.mjs --pillars=己卯,丙子,戊午,戊午
+ *   node .pi/skills/shensha/scripts/shensha.mjs --year=1989 --month=4 --day=9 --hour=17 --minute=40 --gender=female
  *   加 --out=x.json
  *
  * 铁律：只查表，不推断。表外之神煞（天医、勾绞、攀鞍…）本引擎不产出，模型也不得凭记忆补。
@@ -10,9 +10,9 @@
  */
 import fs from 'fs';
 import path from 'path';
-import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
 import { loadLunar } from '../../../lib/paths.mjs';
+import { fail, checkCliYmdHms } from '../../../lib/check-input.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const { Solar, LunarUtil } = loadLunar(here);
@@ -20,7 +20,6 @@ const { Solar, LunarUtil } = loadLunar(here);
 const argv = process.argv.slice(2);
 const get = (k, d = null) => { const a = argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const has = (k) => argv.includes(`--${k}`);
-function fail(m) { console.error('[shensha] ' + m); process.exit(1); }
 
 // ── 表格（通行本，主要出自《三命通会》一类命理书的通用查法） ──────────────
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
@@ -68,12 +67,11 @@ if (get('pillars')) {
   if (pillars.length !== 4) fail('--pillars 要四柱，逗号分隔：年,月,日,时');
   calendarNote = '专业模式：四柱由用户/上游引擎提供，本脚本不校验历法正确性';
 } else {
-  const need = ['year', 'month', 'day', 'hour', 'minute'].filter((k) => !get(k));
-  if (need.length) fail('缺参数：' + need.map((k) => '--' + k).join(' ') + '（或改用 --pillars=年,月,日,时）');
-  const lunar = Solar.fromYmdHms(+get('year'), +get('month'), +get('day'), +get('hour'), +get('minute'), 0).getLunar();
+  const t = checkCliYmdHms(get);
+  const lunar = Solar.fromYmdHms(t.year, t.month, t.day, t.hour, t.minute, 0).getLunar();
   const ec = lunar.getEightChar();
   pillars = [ec.getYear(), ec.getMonth(), ec.getDay(), ec.getTime()];
-  calendarNote = `历法层由 lunar-typescript 计算（${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}，钟表时间，未做真太阳时校正）`;
+  calendarNote = `历法层由 lunar-typescript 计算（${t.year}-${t.month}-${t.day} ${t.hour}:${t.minute}，钟表时间，未做真太阳时校正）`;
 }
 const [yearP, monthP, dayP, timeP] = pillars;
 for (const p of pillars) if (!/^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]$/.test(p)) fail(`干支不合法：${p}`);
@@ -88,36 +86,45 @@ const scanZhi = (name, 查法, wanted) => {
   push(name, 查法, f);
 };
 
+const dayZhi = zhi(dayP);
+const dayGroup = group(dayZhi);
 scanZhi('天乙贵人', `日干${gz(dayP)} → ${TIANYI[gz(dayP)].join('、')}`, TIANYI[gz(dayP)]);
 scanZhi('文昌贵人', `日干${gz(dayP)} → ${WENCHANG[gz(dayP)]}`, [WENCHANG[gz(dayP)]]);
 scanZhi('建禄', `日干${gz(dayP)} → ${LU[gz(dayP)]}`, [LU[gz(dayP)]]);
 scanZhi('羊刃', `日干${gz(dayP)} → ${YANGREN[gz(dayP)]}`, [YANGREN[gz(dayP)]]);
 scanZhi('太极贵人', `日干${gz(dayP)} → ${TAIJI[gz(dayP)].join('、')}`, TAIJI[gz(dayP)]);
-scanZhi('驿马', `${group(dayP)}局（日支${zhi(dayP)}）马在${YIMA[group(dayP)]}`, [YIMA[group(dayP)]]);
-scanZhi('咸池（桃花）', `${group(dayP)}局（日支${zhi(dayP)}）桃花在${TAOHUA[group(dayP)]}`, [TAOHUA[group(dayP)]]);
-scanZhi('华盖', `${group(dayP)}局（日支${zhi(dayP)}）华盖在${HUAGAI[group(dayP)]}`, [HUAGAI[group(dayP)]]);
-scanZhi('将星', `${group(dayP)}局（日支${zhi(dayP)}）将在${JIANGXING[group(dayP)]}`, [JIANGXING[group(dayP)]]);
-scanZhi('劫煞', `${group(dayP)}局（日支${zhi(dayP)}）劫在${JIESHA[group(dayP)]}`, [JIESHA[group(dayP)]]);
-scanZhi('亡神', `${group(dayP)}局（日支${zhi(dayP)}）亡在${WANGSHEN[group(dayP)]}`, [WANGSHEN[group(dayP)]]);
+scanZhi('驿马', `${dayGroup}局（日支${dayZhi}）马在${YIMA[dayGroup]}`, [YIMA[dayGroup]]);
+scanZhi('咸池（桃花）', `${dayGroup}局（日支${dayZhi}）桃花在${TAOHUA[dayGroup]}`, [TAOHUA[dayGroup]]);
+scanZhi('华盖', `${dayGroup}局（日支${dayZhi}）华盖在${HUAGAI[dayGroup]}`, [HUAGAI[dayGroup]]);
+scanZhi('将星', `${dayGroup}局（日支${dayZhi}）将在${JIANGXING[dayGroup]}`, [JIANGXING[dayGroup]]);
+scanZhi('劫煞', `${dayGroup}局（日支${dayZhi}）劫在${JIESHA[dayGroup]}`, [JIESHA[dayGroup]]);
+scanZhi('亡神', `${dayGroup}局（日支${dayZhi}）亡在${WANGSHEN[dayGroup]}`, [WANGSHEN[dayGroup]]);
 scanZhi('孤辰', `${fangZu(zhi(yearP))}局（年支${zhi(yearP)}）孤在${GUCHE[fangZu(zhi(yearP))][0]}`, [GUCHE[fangZu(zhi(yearP))][0]]);
 scanZhi('寡宿', `${fangZu(zhi(yearP))}局（年支${zhi(yearP)}）寡在${GUCHE[fangZu(zhi(yearP))][1]}`, [GUCHE[fangZu(zhi(yearP))][1]]);
 scanZhi('红鸾', `年支${zhi(yearP)} → ${HONGLUAN[zhi(yearP)]}`, [HONGLUAN[zhi(yearP)]]);
 const chong = (z) => ZHI[(ZHI.indexOf(z) + 6) % 12];
 scanZhi('天喜', `年支${zhi(yearP)} → 红鸾对宫 ${chong(HONGLUAN[zhi(yearP)])}`, [chong(HONGLUAN[zhi(yearP)])]);
 
-// 月干/月德：天干类神煞
+// 天德/月德：天德含四维（坤申/辛乾/艮寅/巽巳）与地支（亥），需同时匹配四柱天干与地支
 const ganHits = (name, 查法, wanted) => {
   const f = pillars.map((p, i) => wanted.includes(gz(p)) ? { 柱: ['年', '月', '日', '时'][i], 干: gz(p) } : null).filter(Boolean);
   push(name, 查法, f);
 };
-ganHits('天德贵人', `月支${zhi(monthP)} → ${TIUDE[zhi(monthP)]}（见干或见支）`, [TIUDE[zhi(monthP)]]);
+const tiandeSpec = TIUDE[zhi(monthP)];
+const tiandeTokens = [...tiandeSpec];
+const tiandeFound = [];
+pillars.forEach((p, i) => {
+  const col = ['年', '月', '日', '时'][i];
+  if (tiandeTokens.includes(gz(p))) tiandeFound.push({ 柱: col, 干: gz(p) });
+  if (tiandeTokens.includes(zhi(p))) tiandeFound.push({ 柱: col, 支: zhi(p) });
+});
+push('天德贵人', `月支${zhi(monthP)} → ${tiandeSpec}（见干或见支）`, tiandeFound);
 ganHits('月德贵人', `月支${zhi(monthP)} → ${YUEDE[zhi(monthP)]}`, [YUEDE[zhi(monthP)]]);
 
-// 三奇（年月日 / 日时 顺排）
+// 三奇（年月日 / 月日时 顺排）
 for (const [k, seq] of Object.entries(SANQI)) {
   const gans = pillars.map(gz);
-  const joined = gans.join('');
-  const ok = [joined, joined.slice(1)].some((s) => seq.every((x, i) => s.startsWith(seq[i], s.indexOf(seq[0]) + i)));
+  const ok = gans.join('').includes(seq.join(''));
   push(k, `${seq.join('→')} 顺排`, ok ? [{ 干: gans.join('') }] : [], { 说明: '本引擎按「年月日时」相邻顺排判定，隔位不作数' });
 }
 
@@ -211,8 +218,10 @@ if (get('dayun-list')) {
 }
 if (has('dayun') && !get('dayun-list')) {
   if (get('pillars')) fail('专业模式下大运须用 --dayun-list=己巳@9-18,庚午@19-28（起运由八字引擎算，本脚本不重复起运）；或用生辰模式 --dayun');
+  const gRaw = String(get('gender') || '').trim();
+  if (gRaw && !['male', 'female', 'M', 'F', 'm', 'f', '男', '女'].includes(gRaw)) fail(`--gender 只能是 male/female（或 M/F/男/女），收到 ${gRaw}`);
   const l = Solar.fromYmdHms(+get('year'), +get('month'), +get('day'), +get('hour'), +get('minute'), 0).getLunar();
-  const gnum = (get('gender') || '').toLowerCase().startsWith('m') ? 1 : 0;   // lunar-typescript：1 男，0 女
+  const gnum = /^(m|male|男)$/i.test(gRaw) ? 1 : 0;   // lunar-typescript：1 男，0 女
   const yun = l.getEightChar().getYun(gnum);
   大运 = yun.getDaYun().slice(1).map((d) => {
     const gz2 = d.getGanZhi();
@@ -221,9 +230,9 @@ if (has('dayun') && !get('dayun-list')) {
 }
 
 const out = {
-  system: 'bazi-shensha',
+  system: 'shensha',
   schema_version: 1,
-  engine: { name: 'bazi-shensha/scripts/shensha.mjs', lang: 'node', calendar_lib: 'lunar-typescript', ruleset: 'shensha-tongxing-v1' },
+  engine: { name: 'shensha/scripts/shensha.mjs', lang: 'node', calendar_lib: 'lunar-typescript', ruleset: 'shensha-tongxing-v1' },
   calculation_status: 'complete',
   inputs: { 四柱: pillars.join(' '), 性别: gender, 口径: calendarNote },
   神煞: hits.filter((h) => h.命中.length),

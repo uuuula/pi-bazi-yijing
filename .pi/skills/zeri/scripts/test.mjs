@@ -121,6 +121,21 @@ const withNatal = json(['--from=2027-03-01', '--to=2027-03-31', '--event=签约'
 const chongDay = withNatal.data.days.find((d) => CHONG[d.ganZhi[1]] === natalZhi);
 eq('--birth 后冲命主日支扣分', [pr.status, has(chongDay, '冲命主日支')], [0, true]);
 
+// 兼容 bazi-solar 命盘 JSON 结构（original_chart）
+const solarChart = path.join(chartDir, 'solar.json');
+fs.writeFileSync(solarChart, JSON.stringify({
+  system: 'bazi-solar',
+  data: {
+    original_chart: {
+      year_pillar: { tian_gan: { value: '己' }, di_zhi: { value: '巳' } },
+      day_pillar: { tian_gan: { value: '己' }, di_zhi: { value: '亥' } },
+    },
+  },
+}), 'utf8');
+const withSolar = json(['--from=2027-03-01', '--to=2027-03-31', '--event=签约', `--birth=${solarChart}`]);
+const chongSolar = withSolar.data.days.find((d) => CHONG[d.ganZhi[1]] === '亥');
+eq('--birth 兼容 bazi-solar 命盘 JSON', has(chongSolar, '冲命主日支'), true);
+
 // ── 输出文件 ─────────────────────────────────────────────────
 const outDir = path.join(tmp, 'out');
 const r2 = run(['--from=2027-03-01', '--to=2027-03-10', '--event=签约', `--out=${outDir}`]);

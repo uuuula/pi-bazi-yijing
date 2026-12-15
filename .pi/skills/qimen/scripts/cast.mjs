@@ -5,18 +5,17 @@
  *   禁止模型自己填九宫。
  *
  * 用法：
- *   node .pi/skills/qimen-dunjia/scripts/cast.mjs --at=2026-12-10T09:30 --question="某事"
- *   node .pi/skills/qimen-dunjia/scripts/cast.mjs --at=2026-12-10T09:30 --method=符头 --night-zi=當日
+ *   node .pi/skills/qimen/scripts/cast.mjs --at=2026-12-10T09:30 --question="某事"
+ *   node .pi/skills/qimen/scripts/cast.mjs --at=2026-12-10T09:30 --method=符头 --night-zi=當日
  *   加 --out=占事/xxx/qimen.json 落盘
  *
  * --method 拆补（默认，按节气交接时刻顺推三元） | 符头（按日柱旬首定元，含超神接气置闰）
  */
 import fs from 'fs';
 import path from 'path';
-import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
 import { qimenEngine } from '../../../lib/paths.mjs';
-import { checkAt } from '../../../lib/check-input.mjs';
+import { checkAt, fail } from '../../../lib/check-input.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const QM = qimenEngine(here);
@@ -34,17 +33,12 @@ const methodRaw = get('method', '拆补');
 const nightZi = get('night-zi', '次日');
 const question = get('question', '');
 const outFile = get('out');
-if (!at) fail('必须给 --at=YYYY-MM-DDTHH:MM');
-const mt = at.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
-if (!mt) fail('--at 格式应为 2026-12-10T09:30');
 const atOk = checkAt(at);
 const METHOD = { 拆补: '拆補', 拆補: '拆補', 符头: '符頭', 符頭: '符頭', futou: '符頭', chaibu: '拆補' };
 const ruleset = METHOD[methodRaw];
 if (!ruleset) fail(`--method 只能是 拆补 或 符头，收到 ${methodRaw}`);
 const NZ = { 次日: '次日', 当日: '當日', 當日: '當日' };
 if (!NZ[nightZi]) fail('--night-zi 只能是 次日 或 当日');
-
-function fail(msg) { console.error('[qimen cast.mjs] ' + msg); process.exit(1); }
 
 // ── 排盘 ─────────────────────────────────────────────────
 // 引擎按时辰起盘，分钟不参与定局（见输出 limitations）
@@ -84,7 +78,7 @@ const out = {
   engine: {
     name: 'qimen-dunjia', version: pkg.version, license: pkg.license,
     repo: (pkg.repository && pkg.repository.url) || '', calendar_lib: 'lunar-javascript',
-    wrapper: '.pi/skills/qimen-dunjia/scripts/cast.mjs',
+    wrapper: '.pi/skills/qimen/scripts/cast.mjs',
   },
   calculation_status: 'complete',
   起盘方式: '时家奇门（转盘）',

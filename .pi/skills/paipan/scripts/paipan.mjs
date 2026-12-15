@@ -53,7 +53,7 @@ if (has('list') || !get('system')) {
 }
 
 const system = get('system');
-if (!SYSTEMS[system]) { console.error('未知 --system=' + system + '，可用：' + Object.keys(SYSTEMS).join(', ')); process.exit(1); }
+if (!SYSTEMS[system]) fail('未知 --system=' + system + '，可用：' + Object.keys(SYSTEMS).join(', '));
 
 function run(cmd, args, opts = {}) {
   try {
@@ -91,7 +91,7 @@ const missing = SYSTEMS[system].need.filter((k) => {
   if (k === 'place' && (system === 'bazi-solar' || system === 'bazi-py') && get('latitude') && get('longitude')) return false;
   return true;
 });
-if (missing.length) { console.error(`[${system}] 缺少参数：${missing.map((m) => '--' + m).join(' ')}`); process.exit(1); }
+if (missing.length) fail(`[${system}] 缺少参数：${missing.map((m) => '--' + m).join(' ')}`);
 
 // 输入校验：在调用引擎前把越界参数耕在门外，不让它变成底层栈堆
 if (['bazi-ziwei', 'bazi', 'ziwei', 'bazi-solar', 'bazi-py'].includes(system)) checkCliYmdHms(get);
@@ -144,10 +144,12 @@ if (['bazi', 'ziwei', 'bazi-ziwei'].includes(system)) {
   if (usedSolarTime) notes.push('时区：已按出生地/经度做真太阳时校正（未计均时差）。');
   else notes.push('时区：按钟表时间排盘，未做真太阳时校正；出生地经度差大时，时柱可能不同。');
   notes.push('紫微流派：中州派十八星 + 飞化，不含流派可选切换。');
-  const ps = ['year', 'month', 'day', 'hour'].map((k) => full.bazi.siZhu[k].gan + full.bazi.siZhu[k].zhi);
-  const dayunStr = (full.bazi.dayun || []).map((x) => `${x.ganZhi.gan}${x.ganZhi.zhi}@${x.startAge}-${x.endAge}`).join(',');
-  data.神煞层 = shenshaLayer(ps, dayunStr);
-  notes.push('神煞按通行表查算；天乙贵人等存在流派异表，遇分歧以所注查法为准。');
+  if (system !== 'ziwei') {
+    const ps = ['year', 'month', 'day', 'hour'].map((k) => full.bazi.siZhu[k].gan + full.bazi.siZhu[k].zhi);
+    const dayunStr = (full.bazi.dayun || []).map((x) => `${x.ganZhi.gan}${x.ganZhi.zhi}@${x.startAge}-${x.endAge}`).join(',');
+    data.神煞层 = shenshaLayer(ps, dayunStr);
+    notes.push('神煞按通行表查算；天乙贵人等存在流派异表，遇分歧以所注查法为准。');
+  }
 } else if (system === 'bazi-py' || system === 'bazi-solar') {
   const { dir: py, python: exe } = baziSolar(here);
   const isFemale = /^(f|female|女)$/i.test(String(get('gender', '')).trim());

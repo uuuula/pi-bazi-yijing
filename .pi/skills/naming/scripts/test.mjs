@@ -90,6 +90,9 @@ eq('名字里的字都是 GB2312 一级常用字', names.every((x) => [...x.char
 // 报告与 md 的结构
 eq('报告含口径与排除明细', [fs.readFileSync(repPath, 'utf8').includes('## 一、口径'), fs.readFileSync(repPath, 'utf8').includes('## 三、被排除的原因')], [true, true]);
 eq('md 含首推 5 个与出处原句', [md.includes('## 首推 5 个'), (md.match(/原句：/g) || []).length], [true, 120]);
+// 回归：每个 ### 姓名 必须紧跟对应的 - 五行 行（不能两轮循环断层）
+eq('md 每个候选标题紧跟五行行', (md.match(/^### [^\n]+\n- 五行：/gm) || []).length, 120);
+eq('md 头部列出实际所选典籍', md.includes('《诗经》《楚辞》《论语》《宋词》'), true);
 
 // ── 可复现性：同参数两次跑，产物逐字节相同 ───────────────────
 const out2 = path.join(tmp, 'b');
@@ -103,6 +106,7 @@ const r3 = run(['--surname=王', '--gender=female', '--use=金,水', '--count=60
 const res3 = JSON.parse(fs.readFileSync(path.join(out3, '数据', '起名候选.json'), 'utf8'));
 eq('换喜用与姓氏后仍成立', [r3.status, res3.names.length, res3.names.every((x) => !x.name.includes('王'))], [0, 60, true]);
 eq('换口径后五行确实变了', res3.names.some((x) => [].concat(x.wx).includes('金')), true);
+eq('女名模式不按女性味过滤', res3.stat.排除明细.女性味, 0);
 
 // ── 参数校验 ─────────────────────────────────────────────────
 const cases = [

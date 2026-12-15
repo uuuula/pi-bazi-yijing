@@ -40,6 +40,11 @@ const SENSITIVE = [
   { re: /1985-02-(18|20)/, why: '个人生日（1985-02-18/20）' },
   { re: /爸爸妈妈宝宝基本信息|宝宝命理分析|妈妈2027|爸爸2026|爸爸北京面试/, why: '个人文档名' },
 ];
+// 联动本机 .pi/sensitive-terms.txt（与 scripts/verify.mjs 同源），避免发布包漏扫个人词条
+const termFile = path.join(root, '.pi/sensitive-terms.txt');
+const EXTRA_TERMS = fs.existsSync(termFile)
+  ? fs.readFileSync(termFile, 'utf8').split(/\r?\n/).map((x) => x.trim()).filter((x) => x && !x.startsWith('#'))
+  : [];
 
 let copied = 0, skipped = 0, bytes = 0;
 const hits = [];
@@ -65,6 +70,7 @@ function walk(src) {
   if (!SKIP_SCAN.has(r) && /\.(md|json|mjs|js|py|ts|txt|html|yml|yaml)$/i.test(src)) {
     const text = fs.readFileSync(src, 'utf8');
     for (const { re, why } of SENSITIVE) if (re.test(text)) hits.push(`${r} → ${why}`);
+    for (const t of EXTRA_TERMS) if (text.includes(t)) hits.push(`${r} → 命中 sensitive-terms.txt（${t}）`);
   }
 }
 

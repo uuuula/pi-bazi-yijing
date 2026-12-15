@@ -63,7 +63,7 @@ node "$SKILL_DIR/scripts/cast.mjs" --method=time --at=2026-01-01T00:42 \
 ## 测试
 
 ```bash
-node "$SKILL_DIR/scripts/test.mjs"                       # 24 项黄金断言
+node "$SKILL_DIR/scripts/test.mjs"                       # 28 项黄金断言
 node "$SKILL_DIR/scripts/gua-table.mjs" > /tmp/64-gua.md # 重生成六十四卦速查表
 ```
 

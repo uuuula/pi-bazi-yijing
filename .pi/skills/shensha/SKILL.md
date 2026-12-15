@@ -58,7 +58,7 @@ node "$SKILL_DIR/scripts/shensha.mjs" --pillars=己巳,戊辰,己亥,癸酉 \
 ## 测试
 
 ```bash
-node "$SKILL_DIR/scripts/test.mjs"    # 72 项：查表不变量 + 太岁五种关系 + 大运 + 与 TS 引擎互校
+node "$SKILL_DIR/scripts/test.mjs"    # 84 项：查表不变量 + 三合六煞/天德回归 + 太岁五种关系 + 大运 + 与 TS 引擎互校
 ```
 
 ## 免责

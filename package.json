@@ -41,7 +41,7 @@
   "scripts": {
     "test": "node scripts/verify.mjs --all",
     "test:paipan": "node .pi/skills/paipan/scripts/test.mjs --all",
-    "test:all": "node .pi/skills/liuyao/scripts/test.mjs && node .pi/skills/qimen/scripts/test.mjs && node .pi/skills/yijing-classics/scripts/test_zhouyi.mjs && node .pi/skills/shensha/scripts/test.mjs && node .pi/skills/naming/scripts/test.mjs && node .pi/skills/zeri/scripts/test.mjs && node .pi/skills/baogao/scripts/test.mjs && node .pi/skills/paipan/scripts/test.mjs --all",
+    "test:all": "node .pi/skills/liuyao/scripts/test.mjs && node .pi/skills/qimen/scripts/test.mjs && node .pi/skills/yijing-classics/scripts/test_zhouyi.mjs && node .pi/skills/shensha/scripts/test.mjs && node .pi/skills/bazi/scripts/test.mjs && node .pi/skills/naming/scripts/test.mjs && node .pi/skills/zeri/scripts/test.mjs && node .pi/skills/baogao/scripts/test.mjs && node .pi/skills/paipan/scripts/test.mjs --all",
     "verify": "node scripts/verify.mjs --all",
     "postinstall": "node scripts/postinstall.mjs",
     "package": "node scripts/package.mjs"

@@ -42,7 +42,7 @@ node "$SUITE_DIR/.pi/skills/paipan/scripts/paipan.mjs" --system=bazi-solar \
 1. 先看日主与月令，定旺衰；再看格局与用神；调候只作为修正，不覆盖格局。
 2. 大运/流年只引用引擎给的干支与起运岁，不自行推运。
 3. 神煞（天乙、文昌、驿马、桃花…）**不得覆盖**格局与旺衰结论；存在流派异表时并列说明。
-4. 合盘：两人各跑一张盘，按 `references/hepan.md` 的清单看日主、用神、地支关系，不用单盘结论套双人。
+4. 合盘：两人各跑一张盘，先用 `scripts/hepan.mjs` 算跨盘关系事实，再按 `references/hepan.md` 的清单看日主、用神、地支关系，不用单盘结论套双人。
 5. 文体与深度按用户需要选择：`references/reading.md`（子平 + 新派）、`references/schools-overview.md`（流派速览与会诊规矩）。
 
 ## 参考资料（按需读，不要一次全读）
@@ -61,13 +61,19 @@ node "$SUITE_DIR/.pi/skills/paipan/scripts/paipan.mjs" --system=bazi-solar \
 ## 脚本
 
 ```bash
+# 合婚/合盘跨盘关系计算（兼容 TS 与 bazi-solar 命盘 JSON，也支持 --a-pillars/--b-pillars）
+node "$SKILL_DIR/scripts/hepan.mjs" --a=案例/命例/A/数据/排盘.json --b=案例/命例/B/数据/排盘.json --out=案例/占事/示例/数据/合婚盘.json
+
+# 合盘黄金测试
+node "$SKILL_DIR/scripts/test.mjs"
+
 # K 线运势 JSON 校验（100 条 timeline、OHLC 边界、isPeak 等）
 python "$SKILL_DIR/scripts/validate_analysis_result.py" analysis-result.json --birth-year 2000
 ```
 
 ## 边界（必须承认没算的）
 
-- 本套件**不做**：紫微以外的西洋占星、择日的自动择吉（没有引擎）、流月流日精确到时辰的定量规则。
+- 本套件**不做**：紫微以外的西洋占星、流月流日精确到时辰的定量规则（按日择吉请走 `zeri` 技能，时辰择时请走 `qimen` 技能）。
 - 神煞、空亡、纳音只来自 `shensha` 引擎输出；引擎没给就写「未计算」。
 - 出生地不明 → 不许猜经纬度；要么改用钟表时间链路，要么让用户补城市。
 - 子时交界（23:00–01:00）、节气交接日、跨日，必须在结论里标风险。

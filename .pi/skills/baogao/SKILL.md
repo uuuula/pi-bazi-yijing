@@ -18,7 +18,7 @@ compatibility: Node.js >= 18；导出 PDF 需本机 Chrome 或 Edge（headless �
 
 ```bash
 node "$SKILL_DIR/scripts/deliver.mjs" --md=<案>/解读.md --json=<案>/数据/排盘.json --out=<案>
-# → <案>/报告-墨青-A4.html
+# → <案>/交付/报告-墨青-A4.html
 ```
 
 换主题、换版式、出 PDF、出海报，全部要**显式加参数**（见下）。这样默认产物永远可预测、不堆文件。
@@ -87,7 +87,7 @@ node "$SKILL_DIR/scripts/deliver.mjs" --list-themes   # 看可用主题与产物
   - 占事海报（`--layout=poster`）→ 默认 `占事海报` → `<案>/交付/占事海报-墨青-A4.pdf`
   - 命盘综合印证海报（`render.js` + 模板）→ `综合印证-<变体>-<主题>-<版式>` → `命例/…/交付/综合印证-流年2026-墨青-A4.pdf`
   - 合婚 / 起名 / K 线 → `合婚报告` / `起名报告` / `流年K线`
-- `deliver.mjs` 默认就按这个规则命名（`--out=<案>/交付` 即可）；要自定义用 `--name=xxx`（禁空格与 `\ / : * ? " < > |`）。
+- `deliver.mjs` 默认就按这个规则命名（传 `--out=<案>` 即自动写入 `<案>/交付/`）；要自定义用 `--name=xxx`（禁空格与 `\ / : * ? " < > |`）。
 - `解读.md` 是正文，`盘面.html` 是事实核对，两者都不是交付件，别混。
 - **案件根只放结果**（交付件 + `analysis*.md`）；`命盘.json`、`analysis.json`、截图一律进 `数据/`。
 - 中间产物（临时 SVG、抓取的图片、试排的盘）用系统临时目录，收尾删干净；工作区不许留 `_tmp*`、`_p1.png` 这类。

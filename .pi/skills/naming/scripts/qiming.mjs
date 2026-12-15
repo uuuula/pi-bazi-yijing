@@ -32,7 +32,8 @@ if (!surname) die('缺 --surname=姓氏');
 if (!/^[\u4e00-\u9fff]{1,2}$/.test(surname)) die(`--surname 只收 1–2 个汉字，收到「${surname}」`);
 
 const gender = get('gender', 'male');
-if (!['male', 'female', 'M', 'F'].includes(gender)) die(`--gender 只收 male/female，收到「${gender}」`);
+if (!['male', 'female', 'M', 'F', '男', '女'].includes(gender)) die(`--gender 只收 male/female（或 M/F/男/女），收到「${gender}」`);
+const isFemale = /^(f|female|女)$/i.test(gender);
 
 const WX = ['水', '木', '金', '火', '土'];
 const parseWx = (s) => String(s).split(/[,，]/).map((x) => x.trim()).filter(Boolean);
@@ -108,7 +109,7 @@ for (const item of corpus) {
     if (!dict[a] || !dict[b]) { drop('字表外'); continue; }
     if (!common.has(a) || !common.has(b)) { drop('生僻字'); continue; }
     if (stopword.has(a) || stopword.has(b)) { drop('虚词'); continue; }
-    if (female.has(a) || female.has(b)) { drop('女性味'); continue; }
+    if (!isFemale && (female.has(a) || female.has(b))) { drop('女性味'); continue; }
     if (negative.has(a) || negative.has(b)) { drop('负面字'); continue; }
     if (blacklist.has(name)) { drop('整名黑名单'); continue; }
     const wa = wxOf(a), wb = wxOf(b);
@@ -155,7 +156,7 @@ fs.mkdirSync(path.join(outDir, '数据'), { recursive: true });
 
 const stat = {
   生成时间: new Date().toISOString().slice(0, 19).replace('T', ' '),
-  姓氏: surname, 性别: gender === 'female' || gender === 'F' ? '女' : '男',
+  姓氏: surname, 性别: isFemale ? '女' : '男',
   喜用五行: use, 忌神: avoid, 语料范围: books,
   候选总数: all.length, 输出数量: picked.length, 原始切片: raw,
   排除明细: why,
@@ -167,8 +168,8 @@ const stat = {
 const lines = [];
 lines.push(`# ${surname}姓${stat.性别}孩 · 候选名 ${picked.length} 个（八字喜用 ${use.join('、')}）`);
 lines.push('');
-lines.push(`> 出处只取自《诗经》《楚辞》原文（本地语料 ${corpus.length} 个分句）；五行按 \`data/wuxing.json\`（意象表 + 部首简表）取值，表外字已排除。`);
-lines.push(`> 生成：\`node .pi/skills/naming/scripts/qiming.mjs --surname=${surname} --use=${use.join(',')} --count=${count}\``);
+lines.push(`> 出处只取自${books.map((b) => `《${b}》`).join('')}原文（本地语料 ${corpus.length} 个分句）；五行按 \`data/wuxing.json\`（意象表 + 部首简表）取值，表外字已排除。`);
+lines.push(`> 生成：\`node .pi/skills/naming/scripts/qiming.mjs --surname=${surname} --gender=${isFemale ? 'female' : 'male'} --use=${use.join(',')} --count=${count}\``);
 lines.push('');
 lines.push('## 首推 5 个');
 lines.push('');
@@ -178,8 +179,8 @@ for (const n of top) {
 lines.push('');
 lines.push('## 全部候选');
 lines.push('');
-for (const n of picked) lines.push(`### ${surname}${n.name}`);
 for (const n of picked) {
+  lines.push(`### ${surname}${n.name}`);
   lines.push(`- 五行：${[...new Set([].concat(n.wx))].join('+')}（${n.use}）；笔画 ${n.strokes.join('+')}；声调 ${n.tones.map((t) => t === null ? '?' : t).join('-')}`);
   lines.push(`- 出处：《${n.book}·${n.title}》`);
   lines.push(`- 原句：${n.line}`);

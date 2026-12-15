@@ -68,11 +68,23 @@ const ra = run([`--md=${absMd}`, `--out=${path.join(tmp, 'n3')}`]);
 eq('绝对化措辞 → 软提示', /绝对化/.test(ra.err), true);
 
 // 0c) 两版制：--audience
+const sampleJson = path.join(tmp, 'pan.json');
+fs.writeFileSync(sampleJson, JSON.stringify({
+  system: 'liuyao', calculation_status: 'complete',
+  engine: { name: 'liuyao/scripts/cast.mjs', ruleset: 'three-coin-v1' },
+}), 'utf8');
 const cdir = path.join(tmp, 'c1');
-run([`--md=${withLead}`, `--out=${cdir}`, '--audience=client', '--kind=六爻报告']);
-eq('--audience=client → 结论版命名', fs.existsSync(path.join(cdir, '交付', '六爻报告-结论版-墨青-A4.html')), true);
+run([`--md=${withLead}`, `--json=${sampleJson}`, `--out=${cdir}`, '--audience=client', '--kind=六爻报告']);
+const cHtmlPath = path.join(cdir, '交付', '六爻报告-结论版-墨青-A4.html');
+eq('--audience=client → 结论版命名', fs.existsSync(cHtmlPath), true);
+const cHtml = fs.existsSync(cHtmlPath) ? fs.readFileSync(cHtmlPath, 'utf8') : '';
+eq('--audience=client 头部隐藏引擎与 ruleset 细节', [cHtml.includes('three-coin-v1'), cHtml.includes('cast.mjs')], [false, false]);
+// 防嵌套：--out 已以「交付」结尾时不生成 交付/交付/
+const nestedBase = path.join(tmp, 'nest', '交付');
+run([`--md=${withLead}`, `--out=${nestedBase}`, '--kind=六爻报告']);
+eq('--out=<案>/交付 不重复嵌套 交付/交付/', [fs.existsSync(path.join(nestedBase, '六爻报告-墨青-A4.html')), fs.existsSync(path.join(nestedBase, '交付'))], [true, false]);
 const mdir = path.join(tmp, 'm1');
-run([`--md=${withLead}`, `--out=${mdir}`, '--audience=master', '--kind=六爻报告']);
+run([`--md=${withLead}`, `--json=${sampleJson}`, `--out=${mdir}`, '--audience=master', '--kind=六爻报告']);
 eq('--audience=master → 推演版命名', fs.existsSync(path.join(mdir, '交付', '六爻报告-推演版-墨青-A4.html')), true);
 eq('--audience 非法值被拒', run([`--md=${withLead}`, '--out=' + tmp, '--audience=xx']).code, 2);
 const mv = run([`--md=${withLead}`, `--out=${path.join(tmp, 'm2')}`, '--audience=master']);

@@ -108,7 +108,10 @@ check('qimen', 'cast.mjs 符头定局', () => {
   const r = node('.pi/skills/qimen/scripts/cast.mjs', ['--at=2026-12-11T00:42', '--method=符头', `--out=${o}`]);
   if (r.status !== 0) return { ok: false, why: r.stderr.split('\n')[0] };
   const j = readJson(o);
-  return { note: j.ju || j.dingJu || j.pan?.ju || '已出局' };
+  const dj = j.定局;
+  return dj?.局数
+    ? { note: `${dj.阴遁阳遁}遁${dj.局数}局（${dj.节气}${dj.三元}）` }
+    : { ok: false, why: '输出缺定局字段' };
 });
 
 check('shensha', '本命 + 流年 + 大运', () => {
@@ -128,12 +131,16 @@ const findCharts = () => {
 };
 check('bazi', 'hepan.mjs 合婚', () => {
   const [chartA, chartB] = findCharts();
-  if (!chartA || !chartB) return { skip: true, why: '缺本命例命盘（个人数据不入库）' };
   const o = path.join(tmp, 'hepan.json');
-  const r = node('.pi/skills/bazi/scripts/hepan.mjs', [`--a=${chartA}`, `--b=${chartB}`, `--out=${o}`]);
+  const args = chartA && chartB
+    ? [`--a=${chartA}`, `--b=${chartB}`, `--out=${o}`]
+    : ['--a-pillars=乙丑,戊寅,庚寅,丁丑', '--b-pillars=甲子,丙寅,乙丑,戊寅', `--out=${o}`];
+  const r = node('.pi/skills/bazi/scripts/hepan.mjs', args);
   if (r.status !== 0) return { ok: false, why: r.stderr.split('\n')[0] };
   const j = readJson(o);
-  return { note: `天干合 ${(j.tianganHe || []).length} 处` };
+  const ganN = j.data?.跨盘天干?.合计 ?? (j.data?.跨盘天干?.明细 || []).length;
+  const zhiN = j.data?.跨盘地支?.合计 ?? (j.data?.跨盘地支?.明细 || []).length;
+  return { note: `跨盘天干 ${ganN} 处 / 地支 ${zhiN} 处` };
 });
 
 check('naming', 'qiming.mjs 出 30 个带出处候选', () => {
@@ -200,8 +207,8 @@ if (withAll) {
     const oc = j.data.original_chart; // bazi-solar 用英文柱名字段
     const p = ['year_pillar', 'month_pillar', 'day_pillar', 'hour_pillar']
       .map((k) => oc[k].tian_gan.value + oc[k].di_zhi.value).join(' ');
-    const g = j.data.gender || j.data.original_chart?.gender;
-    if (g && !/^F|female|女$/i.test(String(g))) return { ok: false, why: `传 --gender=F 但引擎性别=${g}` };
+    const g = j.data.input_confirmed?.gender || j.data.gender;
+    if (!g || !/^F|female|女$/i.test(String(g))) return { ok: false, why: `传 --gender=F 但引擎性别=${g}` };
     return { note: p };
   });
 }

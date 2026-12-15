@@ -61,7 +61,8 @@ node "$SKILL_DIR/scripts/paipan.mjs" --system=qimen  --at=2026-01-01T09:30 --met
 | 奇门九宫、八门、值符值使、择时方位 | `qimen` | 有 |
 | 《周易》原文、卦义、注疏、引文核对 | `yijing-classics` | 文本层 |
 | 风水、八宅、玄空飞星 | `fengshui` | 无，只做概念 |
-| 起名 | `naming` | 规程层 |
+| 择日、黄道黑道、建除十二神、通书宜忌 | `zeri` | 有（按日查表与固定打分） |
+| 起名（按喜用五行与典籍出处筛选） | `naming` | 有（确定性语料筛选） |
 | 出 PDF / 海报 / 长图 / K 线图 | `baogao` | 排版层 |
 | 大六壬、太乙、阴盘奇门 | 无排盘引擎 | 无 |
 
@@ -92,8 +93,8 @@ JSON 字段定义见 `references/output-schema.json`。
 ## 测试
 
 ```bash
-node "$SKILL_DIR/scripts/test.mjs"          # 25 项（7 条链路，不起 Python 引擎）
-node "$SKILL_DIR/scripts/test.mjs" --all    # 30 项（含 bazi-solar 真太阳时链路）
+node "$SKILL_DIR/scripts/test.mjs"          # 41 项（7 条链路，不起 Python 引擎）
+node "$SKILL_DIR/scripts/test.mjs" --all    # 46 项（含 bazi-solar 真太阳时链路）
 ```
 
 ## 免责

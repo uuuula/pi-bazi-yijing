@@ -1,6 +1,6 @@
 /**
  * 奇门排盘黄金测试（改引擎/升级依赖后必须重跑）
- *   node .pi/skills/qimen-dunjia/scripts/test.mjs
+ *   node .pi/skills/qimen/scripts/test.mjs
  *
  * 三层校验，全部独立于被测引擎：
  *   1) 局数表：本文件自带的手写二十四节气上中下元表（与引擎常量分别编码，互为对照）

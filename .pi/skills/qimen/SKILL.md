@@ -19,7 +19,7 @@ node "$SKILL_DIR/scripts/cast.mjs" --at=2026-01-01T09:30 --question="某事"
 # 符头法：按日柱旬首定元，含超神接气置闰
 node "$SKILL_DIR/scripts/cast.mjs" --at=2026-01-01T09:30 --method=符头 --question="某事"
 
-# 晚子时归属可选（默认按「當日」，可改「次日」）
+# 晚子时归属可选（默认按「次日」，可改「當日」）
 node "$SKILL_DIR/scripts/cast.mjs" --at=2026-01-01T23:30 --night-zi=當日
 
 # 带盘面网页

@@ -19,10 +19,13 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { execFileSync } from 'child_process';
-import { pathToFileURL } from 'url';
+import { pathToFileURL, fileURLToPath } from 'url';
 import { buildCss, buildPosterCss, themeNames, THEMES } from './theme.mjs';
 import { mdToHtml, esc } from './markdown.mjs';
 import { klineSvg } from './kline.mjs';
+import { repoRoot } from '../../../lib/paths.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
 
 const argv = process.argv.slice(2);
 const get = (k, d = null) => { const a = argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
@@ -81,7 +84,9 @@ const redact = !has('no-redact');
 let redactCount = 0;
 function redactPaths(text) {
   if (!redact) return text;
-  const roots = [...new Set([process.cwd(), path.resolve(process.cwd(), '..')])].filter(Boolean);
+  let suiteRoot = null;
+  try { suiteRoot = repoRoot(here); } catch {}
+  const roots = [...new Set([suiteRoot, process.cwd(), suiteRoot ? path.resolve(suiteRoot, '..') : null])].filter(Boolean);
   let out = text;
   for (const r of roots) {
     const esc = r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -120,12 +125,17 @@ if (klinePath && fs.existsSync(klinePath)) {
   catch (e) { console.error('[deliver] K 线数据解析失败，跳过：' + e.message); }
 }
 
+// 结论版（--audience=client）不印引擎名/ruleset/calculation_status 等内部实现细节
 const metaLine = meta
-  ? `<div class="meta">体系：${esc(meta.system || '-')}　引擎：${esc(meta.engine || '-')}　口径：${esc(meta.ruleset || '-')}　状态：${esc(meta.status || '-')}</div>`
+  ? (audience === 'client'
+    ? (meta.system ? `<div class="meta">体系：${esc(meta.system)}</div>` : '')
+    : `<div class="meta">体系：${esc(meta.system || '-')}　引擎：${esc(meta.engine || '-')}　口径：${esc(meta.ruleset || '-')}　状态：${esc(meta.status || '-')}</div>`)
   : '';
-// 海报空间紧，只留体系/口径/状态（引擎全名留给报告）
+// 海报空间紧，只留体系/口径/状态（引擎全名留给报告）；结论版同样隐藏 ruleset/status
 const posterMetaLine = meta
-  ? `<div class="meta">${esc(meta.system || '-')} · ${esc(meta.ruleset || '-')} · ${esc(meta.status || '-')}</div>`
+  ? (audience === 'client'
+    ? (meta.system ? `<div class="meta">${esc(meta.system)}</div>` : '')
+    : `<div class="meta">${esc(meta.system || '-')} · ${esc(meta.ruleset || '-')} · ${esc(meta.status || '-')}</div>`)
   : '';
 
 // —— 海报版式：只做视觉压缩与透明截断，不改写正文、不删结论 ——
@@ -207,8 +217,10 @@ if (warnings.length) {
   for (const w of warnings) console.error('  · ' + w);
 }
 
-// 产物落点：<案>/交付/（正文 md 与 数据/ 留在案件根）；--flat 退回旧行为；--out 直接给 .html 则按该路径
-const deliverDir = argv.includes('--flat') ? outDir : path.join(outDir, '交付');
+// 产物落点：<案>/交付/（正文 md 与 数据/ 留在案件根）；--flat 退回旧行为；若 --out 本身已以「交付」结尾则不重复嵌套
+const deliverDir = (argv.includes('--flat') || path.basename(path.resolve(outDir)) === '交付')
+  ? outDir
+  : path.join(outDir, '交付');
 const base = outArg && /\.html?$/i.test(outArg)
   ? outArg.replace(/\.html?$/i, '')
   : path.join(deliverDir, get('name') || `${kind}${audience ? '-' + AUD[audience] : ''}-${theme}-${size}`);

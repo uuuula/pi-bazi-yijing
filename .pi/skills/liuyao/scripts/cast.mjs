@@ -19,7 +19,7 @@ import path from 'path';
 import fs from 'fs';
 import { jingOf, jingMeta } from './jing.mjs';
 import { loadLunar } from '../../../lib/paths.mjs';
-import { checkAt } from '../../../lib/check-input.mjs';
+import { checkAt, fail } from '../../../lib/check-input.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // 路径统一走 .pi/lib/paths.mjs：引擎在 .pi/engines/，不再猜目录层级
@@ -39,14 +39,9 @@ const outFile = get('out');
 const ruleset = get('ruleset', method === 'time' ? 'meihua-shuxian-time-v1' : 'three-coin-v1');
 
 if (!['time', 'coins'].includes(method)) fail(`--method 只能是 time 或 coins，收到 ${method}`);
-if (!at) fail('必须给 --at=YYYY-MM-DDTHH:MM');
-const mt = at.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
-if (!mt) fail('--at 格式应为 2026-12-08T11:21');
 const atOk = checkAt(at);
 const solar = Solar.fromYmdHms(atOk.year, atOk.month, atOk.day, atOk.hour, atOk.minute, 0);
 const lunar = solar.getLunar();
-
-function fail(msg) { console.error('[cast.mjs] ' + msg); process.exit(1); }
 
 // ── 基础表 ───────────────────────────────────────────────
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';

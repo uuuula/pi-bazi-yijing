@@ -1,6 +1,6 @@
 /**
  * 神煞层校验：与 dzcmemory 的 TS 引擎互校十二长生 / 纳音 / 旬空，并检查表格自身不变量。
- *   node .pi/skills/bazi-shensha/scripts/test.mjs
+ *   node .pi/skills/shensha/scripts/test.mjs
  */
 import { execFileSync, spawnSync } from 'child_process';
 import path from 'path';
@@ -76,6 +76,27 @@ eq('阴差阳错日识别', run(['--pillars=丙子,丁丑,丙子,戊子']).神�
 eq('神煞一律带查法说明', a.全部查表.every((x) => x.查法 && x.神煞), true);
 eq('不现之神煞不出现在「神煞」里', a.神煞.every((x) => x.命中.length > 0), true);
 
+// 4b) 回归：日支三合局六煞（驿马/桃花/华盖/将星/劫煞/亡神）不得为 undefined，且须真实命中
+const sanheChart = run(['--pillars=己巳,戊辰,己亥,癸酉']); // 日支亥（亥卯未局）→ 驿马巳(年)、桃花子、华盖未、将星卯、劫煞申、亡神寅
+eq('全部查表不含 undefined', sanheChart.全部查表.some((x) => String(x.查法).includes('undefined')), false);
+eq('亥日见巳年命中驿马', sanheChart.神煞.find((x) => x.神煞 === '驿马')?.命中.map((m) => m.柱), ['年']);
+// 申子辰局（日支子）：马寅、桃花酉、华盖辰、将星子、劫煞巳、亡神亥
+const zizu = run(['--pillars=戊寅,庚辰,甲子,丁卯']);
+eq('子日见寅/辰/子命中驿马/华盖/将星',
+  ['驿马', '华盖', '将星'].every((k) => zizu.神煞.some((x) => x.神煞 === k)), true);
+
+// 4c) 回归：天德贵人含四维/地支（卯→坤申、巳→辛乾、午→亥、酉→艮寅、子→巽巳）需同时匹配干支
+eq('卯月见申支命中天德贵人', run(['--pillars=甲申,丁卯,甲子,丙寅']).神煞.find((x) => x.神煞 === '天德贵人')?.命中.map((m) => m.柱 + (m.支 || m.干)), ['年申']);
+eq('巳月见辛干命中天德贵人', run(['--pillars=辛未,癸巳,甲子,丙寅']).神煞.find((x) => x.神煞 === '天德贵人')?.命中.map((m) => m.柱 + (m.支 || m.干)), ['年辛']);
+eq('午月见亥支命中天德贵人', run(['--pillars=乙亥,壬午,甲子,丙寅']).神煞.find((x) => x.神煞 === '天德贵人')?.命中.map((m) => m.柱 + (m.支 || m.干)), ['年亥']);
+eq('酉月见寅支命中天德贵人', run(['--pillars=甲寅,癸酉,甲子,丙寅']).神煞.find((x) => x.神煞 === '天德贵人')?.命中.map((m) => m.柱 + (m.支 || m.干)), ['年寅', '时寅']);
+eq('子月见巳支命中天德贵人', run(['--pillars=己巳,丙子,甲子,丙寅']).神煞.find((x) => x.神煞 === '天德贵人')?.命中.map((m) => m.柱 + (m.支 || m.干)), ['年巳']);
+
+// 4d) 回归：生辰模式中文性别 --gender=男 与 --gender=male 大运一致
+const dyEn = run(['--year=2000', '--month=1', '--day=1', '--hour=12', '--minute=0', '--gender=male', '--dayun']);
+const dyCn = run(['--year=2000', '--month=1', '--day=1', '--hour=12', '--minute=0', '--gender=男', '--dayun']);
+eq('--gender=男 与 --gender=male 大运一致', dyCn.大运.map((x) => x.干支), dyEn.大运.map((x) => x.干支));
+
 // 5) 非法输入
 let threw = false;
 try { run(['--pillars=甲子,乙丑,丙寅']); } catch { threw = true; }
@@ -136,9 +157,9 @@ const badCli = (args) => {
   return { code: p.status, err: String(p.stderr || '') };
 };
 const s1 = badCli(['--pillars=甲子,乙丑,丙寅,丁卯', '--target-year=abc']);
-eq('target-year=abc 被拒，不产出假流年', [s1.code, /四位公元年/.test(s1.err)], [1, true]);
+eq('target-year=abc 被拒，不产出假流年', [s1.code, /四位公元年/.test(s1.err)], [2, true]);
 const s2 = badCli(['--pillars=甲子,乙丑,丙寅,丁卯', '--dayun-list=XX@1-10']);
-eq('非法大运干支被拒', [s2.code, /干支不合法/.test(s2.err)], [1, true]);
+eq('非法大运干支被拒', [s2.code, /干支不合法/.test(s2.err)], [2, true]);
 eq('合法 target-year 正常回流年', run(['--pillars=甲子,乙丑,丙寅,丁卯', '--target-year=2026']).流年.柱, '2026 流年');
 
 console.log(bad ? `\n${bad}/${n} FAILED` : `\nALL ${n} PASS`);

@@ -40,7 +40,7 @@ const cases = [
 ];
 if (process.argv.includes('--all')) cases.push(
   ['bazi-solar', ['--system=bazi-solar', '--year=2000', '--month=1', '--day=1', '--hour=12', '--minute=0', '--gender=M', '--place=北京市'],
-    ['四柱', '校正后时间', '十二长生', '大运']]);
+    ['四柱', '校正后时间', '十二长生', '大运', '神煞 · 空亡 · 纳音']]);
 
 let skipped = 0;
 for (const [name, args, needles] of cases) {
@@ -102,6 +102,12 @@ eq('target-year 非法 → 被拒', [r4.code, /四位公元年/.test(r4.err)], [
 const r5 = invoke(['--system=liuyao', '--at=2026-01-01T09:30'], [`--out=${path.join(tmp, 'd.json')}`]);
 const d5 = r5.code === 0 ? JSON.parse(fs.readFileSync(path.join(tmp, 'd.json'), 'utf8')) : { inputs: {} };
 eq('liuyao 缺 --method 默认走时间卦', [r5.code, /时间卦/.test(String(d5.inputs.起卦方式))], [0, true]);
+
+// 纯 ziwei 不混入八字神煞层
+const zwOut = path.join(tmp, 'zw.json');
+const rZw = invoke(['--system=ziwei', ...B, '--gender=male'], [`--out=${zwOut}`]);
+const dZw = rZw.code === 0 ? JSON.parse(fs.readFileSync(zwOut, 'utf8')) : { data: {} };
+eq('纯 ziwei 盘不附加八字神煞层', [rZw.code, dZw.data.神煞层 === undefined], [0, true]);
 
 // ── 引擎侧能力：终端彩盘 / 农历输入 / 真太阳时 / 命盘存档 ──
 const B2 = ['--year=2000', '--month=1', '--day=1', '--hour=12', '--minute=0', '--gender=male'];

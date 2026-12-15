@@ -4,18 +4,29 @@
   "type": "object",
   "required": [
     "system",
-    "method",
+    "generated_at",
+    "calculation_status",
+    "engine",
     "inputs",
-    "calculation_status"
+    "data"
   ],
   "properties": {
     "system": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "generated_at": {
       "type": "string"
     },
     "method": {
       "type": "string"
     },
     "inputs": {
+      "type": "object"
+    },
+    "data": {
       "type": "object"
     },
     "calculation_status": {
@@ -36,6 +47,12 @@
         "string",
         "null"
       ]
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
     },
     "source_references": {
       "type": "array",

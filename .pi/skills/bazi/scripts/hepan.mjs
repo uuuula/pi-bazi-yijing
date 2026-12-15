@@ -14,6 +14,7 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { fail } from '../../../lib/check-input.mjs';
 
 const argv = process.argv.slice(2);
 const get = (k, d = null) => { const a = argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
@@ -39,8 +40,8 @@ const SAN_HE = [
 ];
 const XING = [
   { zhi: ['子', '卯'], name: '无礼之刑' },
-  { zhi: ['寅', '巳', '申'], name: '恃势之刑' },
-  { zhi: ['丑', '戌', '未'], name: '无恩之刑' },
+  { zhi: ['寅', '巳', '申'], name: '无恩之刑' },
+  { zhi: ['丑', '戌', '未'], name: '恃势之刑' },
 ];
 const SELF_XING = ['辰', '午', '酉', '亥'];
 const GAN_HE = [['甲', '己'], ['乙', '庚'], ['丙', '辛'], ['丁', '壬'], ['戊', '癸']];
@@ -101,33 +102,62 @@ const WEIGHT = {
 };
 const weightOf = (pa, pb) => WEIGHT[`${pa}|${pb}`] ?? 1;
 
-/** 从 命盘.json 里取四柱 + 五行统计 */
+/** 从 命盘.json / 排盘.json 里取四柱 + 五行统计（同时兼容 TS 引擎与 bazi-solar） */
 function readChart(p) {
   const j = JSON.parse(fs.readFileSync(p, 'utf8'));
   const b = j.bazi || j.data?.bazi;
-  const s = b.siZhu;
-  const pillars = Object.fromEntries(PILLARS.map((k) => [k, s[k].gan + s[k].zhi]));
-  const en = b.enrichment || j.data?.bazi?.enrichment || {};
-  return {
-    who: p,
-    gender: b.birthInfo?.gender || '',
-    birth: b.birthInfo ? `${b.birthInfo.year}-${b.birthInfo.month}-${b.birthInfo.day} ${String(b.birthInfo.hour).padStart(2, '0')}:${String(b.birthInfo.minute || 0).padStart(2, '0')}` : '',
-    pillars,
-    dayMaster: s.day.gan,
-    dayunStart: b.dayunStart ?? null,
-    yueLing: en.旺衰?.verdict || null,
-    geju: en.格局?.primary || null,
-    tiaohou: en.调候用神 || [],
-    wuxing: en.五行统计?.withCangGan || en.五行统计 || {},
-  };
+  if (b?.siZhu) {
+    const s = b.siZhu;
+    const pillars = Object.fromEntries(PILLARS.map((k) => [k, s[k].gan + s[k].zhi]));
+    const en = b.enrichment || j.data?.bazi?.enrichment || {};
+    return {
+      who: p,
+      gender: b.birthInfo?.gender || '',
+      birth: b.birthInfo ? `${b.birthInfo.year}-${b.birthInfo.month}-${b.birthInfo.day} ${String(b.birthInfo.hour).padStart(2, '0')}:${String(b.birthInfo.minute || 0).padStart(2, '0')}` : '',
+      pillars,
+      dayMaster: s.day.gan,
+      dayunStart: b.dayunStart ?? null,
+      yueLing: en.旺衰?.verdict || null,
+      geju: en.格局?.primary || null,
+      tiaohou: en.调候用神 || [],
+      wuxing: en.五行统计?.withCangGan || en.五行统计 || {},
+    };
+  }
+  const oc = j.original_chart || j.data?.original_chart;
+  if (oc?.day_pillar?.tian_gan?.value) {
+    const ic = j.input_confirmed || j.data?.input_confirmed || {};
+    const lc = j.life_cycle || j.data?.life_cycle || {};
+    const pillars = Object.fromEntries(PILLARS.map((k) => {
+      const col = oc[`${k}_pillar`];
+      return [k, (col?.tian_gan?.value || '') + (col?.di_zhi?.value || '')];
+    }));
+    const wuxing = { 木: 0, 火: 0, 土: 0, 金: 0, 水: 0 };
+    for (const k of PILLARS) {
+      const g = pillars[k][0], z = pillars[k][1];
+      if (GAN_WX[g]) wuxing[GAN_WX[g]] += 1;
+      if (ZHI_WX[z]) wuxing[ZHI_WX[z]] += 1;
+    }
+    return {
+      who: p,
+      gender: ic.gender || '',
+      birth: ic.solar_datetime_corrected || ic.solar_datetime_original || '',
+      pillars,
+      dayMaster: pillars.day[0],
+      dayunStart: lc.qi_yun_age ?? null,
+      yueLing: null,
+      geju: null,
+      tiaohou: [],
+      wuxing,
+    };
+  }
+  fail(`${p} 里没有可识别的四柱字段（需 TS 引擎 bazi.siZhu 或 bazi-solar original_chart）`);
 }
 
 /** 从 --x-pillars=甲子,乙丑,… 取四柱（专业模式，不做历法校验） */
 function readPillars(str, who) {
   const arr = String(str).split(',').map((x) => x.trim());
   if (arr.length !== 4 || arr.some((x) => !/^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]$/.test(x))) {
-    console.error(`[输入错误] ${who} 四柱要四个干支，逗号分隔：乙丑,戊寅,庚寅,丁丑`);
-    process.exit(2);
+    fail(`${who} 四柱要四个干支，逗号分隔：乙丑,戊寅,庚寅,丁丑`);
   }
   const pillars = Object.fromEntries(PILLARS.map((k, i) => [k, arr[i]]));
   return { who, gender: '', birth: '', pillars, dayMaster: arr[2][0], dayunStart: null, yueLing: null, geju: null, tiaohou: [], wuxing: {} };
@@ -137,12 +167,10 @@ function readPillars(str, who) {
 const aPath = get('a'), bPath = get('b');
 const aP = get('a-pillars'), bP = get('b-pillars');
 if ((!aPath || !bPath) && (!aP || !bP)) {
-  console.error('用法：--a=命盘.json --b=命盘.json  或  --a-pillars=四柱 --b-pillars=四柱');
-  process.exit(2);
+  fail('用法：--a=命盘.json --b=命盘.json  或  --a-pillars=四柱 --b-pillars=四柱');
 }
 if ((aPath && !fs.existsSync(aPath)) || (bPath && !fs.existsSync(bPath))) {
-  console.error('[输入错误] 找不到 命盘.json：' + (aPath && !fs.existsSync(aPath) ? aPath : bPath));
-  process.exit(2);
+  fail('找不到 命盘.json：' + (aPath && !fs.existsSync(aPath) ? aPath : bPath));
 }
 const A = aPath ? readChart(aPath) : readPillars(aP, 'A');
 const B = bPath ? readChart(bPath) : readPillars(bP, 'B');
@@ -186,7 +214,11 @@ for (const g of B.tiaohou) {
   const k = ganToWx(g);
   if ((+A.wuxing[k] || 0) > 0) complement.push(`A 有${k}（${r1(A.wuxing[k])}），正合 B 的调候 ${g}`);
 }
-const wxMax = (w) => WX.reduce((m, k) => (+w[k] || 0) > (+w[m] || 0) ? k : m, '木');
+const wxMax = (w) => {
+  const vals = WX.map((k) => +w[k] || 0);
+  if (vals.every((v) => v <= 0)) return null;
+  return WX.reduce((m, k) => (+w[k] || 0) > (+w[m] || 0) ? k : m, WX[0]);
+};
 const bothStrong = [];
 for (const k of WX) if ((+A.wuxing[k] || 0) >= 2 && (+B.wuxing[k] || 0) >= 2) bothStrong.push(k);
 
@@ -198,7 +230,7 @@ const data = {
   日主关系: dm,
   五行互补: { 对照表: wxTable, 互补点: complement, 双方同旺: bothStrong },
   跨盘天干: { 合计: ganPairs.length, 明细: ganPairs },
-  跨盘地支: { 合计: zhiPairs.length, 加权统计: tally, 明细: zhiPairs.slice(0, 12) },
+  跨盘地支: { 合计: zhiPairs.length, 加权统计: tally, 明细: zhiPairs },
   位置权重口径: '日-日 3 · 日-月 2 · 月-月 2 · 年-年 1.5 · 时-时 1 · 其余 1',
 };
 

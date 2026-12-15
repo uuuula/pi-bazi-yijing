@@ -76,29 +76,31 @@ function renderBazi(d) {
     h += '<tr><th>干支</th>' + dy.map((x) => `<td><b>${esc(x.ganZhi?.gan)}${esc(x.ganZhi?.zhi)}</b><br><span class="ax">${esc(x.ganShiShen)}/${esc(x.zhiShiShen)}</span></td>`).join('') + '</tr>';
     h += '<tr><th>年段</th>' + dy.map((x) => `<td class="ax">${esc(x.startYear)}–${esc(x.endYear)}</td>`).join('') + '</tr></table>';
   }
-  const sh = d.神煞层;
-  if (sh && sh.神煞) {
-    h += '<h2>神煞 · 空亡 · 纳音</h2>';
-    h += '<div>' + cell('旬空', sh.旬空 ? `${sh.旬空.日旬}旬 → ${sh.旬空.旬空}` : null)
-      + cell('纳音', sh.纳音 ? Object.entries(sh.纳音).filter(([k]) => k !== '来源').map(([k, v]) => `${k}${v}`).join('｜') : null)
-      + cell('十二长生', (sh.十二长生 || []).map((x) => `${x.柱}${x.长生}`).join('｜')) + '</div>';
-    h += '<table><tr><th>神煞</th><th style="text-align:left">查法</th><th>命中</th></tr>' + sh.神煞.map((x) =>
-      `<tr><td><b>${esc(x.神煞)}</b></td><td class="ax" style="text-align:left">${esc(x.查法)}</td><td>${(x.命中 || []).map((m) => `<span class="badge">${esc((m.柱 || '') + (m.支 || m.干 || m.日柱 || ''))}</span>`).join(' ')}</td></tr>`).join('') + '</table>';
-    h += `<p class="sub">ruleset ${esc(sh.engine?.ruleset || '')}｜${esc((sh.口径与流派 || [])[0] || '')}</p>`;
-    if (sh.流年) {
-      h += `<h2>流年（${esc(sh.流年.干支)}）</h2><div>` + cell('太岁关系', (sh.流年.太岁关系 || []).join('、') || '不犯太岁')
-        + cell('引动本命', (sh.流年.引动本命 || []).map((x) => `${x.柱}${x.本命支}：${x.关系.join('/')}`).join('；') || '无')
-        + cell('命中神煞', (sh.流年.命中神煞 || []).join('、') || '无') + '</div>';
-    }
-    if ((sh.大运 || []).length) {
-      h += '<h2>大运神煞与引动</h2><table><tr><th>运</th><th>干支</th><th>太岁</th><th>引动本命</th><th>命中神煞</th></tr>'
-        + sh.大运.map((x) => `<tr><td>${esc(x.起运岁)}–${esc(x.止运岁)}</td><td><b>${esc(x.干支)}</b></td>`
-          + `<td>${(x.太岁关系 || []).map((t) => `<span class="badge warn">${esc(t)}</span>`).join('') || '—'}</td>`
-          + `<td style="text-align:left">${(x.引动本命 || []).map((y) => `${esc(y.柱)}${esc(y.本命支)}:${esc(y.关系.join('/'))}`).join('；') || '—'}</td>`
-          + `<td>${(x.命中神煞 || []).join('、') || '—'}</td></tr>`).join('') + '</table>';
-    }
-  } else if (sh) {
-    h += `<h2>神煞</h2><p class="warn">${esc(sh.note || '未计算')}</p>`;
+  return h + renderShensha(d.神煞层);
+}
+
+// ── 神煞层（bazi 与 bazi-solar 共用） ─────────────────────────
+function renderShensha(sh) {
+  if (!sh) return '';
+  if (!sh.神煞) return `<h2>神煞</h2><p class="warn">${esc(sh.note || '未计算')}</p>`;
+  let h = '<h2>神煞 · 空亡 · 纳音</h2>';
+  h += '<div>' + cell('旬空', sh.旬空 ? `${sh.旬空.日旬}旬 → ${sh.旬空.旬空}` : null)
+    + cell('纳音', sh.纳音 ? Object.entries(sh.纳音).filter(([k]) => k !== '来源').map(([k, v]) => `${k}${v}`).join('｜') : null)
+    + cell('十二长生', (sh.十二长生 || []).map((x) => `${x.柱}${x.长生}`).join('｜')) + '</div>';
+  h += '<table><tr><th>神煞</th><th style="text-align:left">查法</th><th>命中</th></tr>' + sh.神煞.map((x) =>
+    `<tr><td><b>${esc(x.神煞)}</b></td><td class="ax" style="text-align:left">${esc(x.查法)}</td><td>${(x.命中 || []).map((m) => `<span class="badge">${esc((m.柱 || '') + (m.支 || m.干 || m.日柱 || ''))}</span>`).join(' ')}</td></tr>`).join('') + '</table>';
+  h += `<p class="sub">ruleset ${esc(sh.engine?.ruleset || '')}｜${esc((sh.口径与流派 || [])[0] || '')}</p>`;
+  if (sh.流年) {
+    h += `<h2>流年（${esc(sh.流年.干支)}）</h2><div>` + cell('太岁关系', (sh.流年.太岁关系 || []).join('、') || '不犯太岁')
+      + cell('引动本命', (sh.流年.引动本命 || []).map((x) => `${x.柱}${x.本命支}：${x.关系.join('/')}`).join('；') || '无')
+      + cell('命中神煞', (sh.流年.命中神煞 || []).join('、') || '无') + '</div>';
+  }
+  if ((sh.大运 || []).length) {
+    h += '<h2>大运神煞与引动</h2><table><tr><th>运</th><th>干支</th><th>太岁</th><th>引动本命</th><th>命中神煞</th></tr>'
+      + sh.大运.map((x) => `<tr><td>${esc(x.起运岁)}–${esc(x.止运岁)}</td><td><b>${esc(x.干支)}</b></td>`
+        + `<td>${(x.太岁关系 || []).map((t) => `<span class="badge warn">${esc(t)}</span>`).join('') || '—'}</td>`
+        + `<td style="text-align:left">${(x.引动本命 || []).map((y) => `${esc(y.柱)}${esc(y.本命支)}:${esc(y.关系.join('/'))}`).join('；') || '—'}</td>`
+        + `<td>${(x.命中神煞 || []).join('、') || '—'}</td></tr>`).join('') + '</table>';
   }
   return h;
 }
@@ -199,14 +201,23 @@ function renderBaziPy(d) {
   h += '<div>' + cell('日主', oc.ri_zhu_tian_gan ? `${oc.ri_zhu_tian_gan}（${oc.ri_zhu_wuxing || ''}·${oc.ri_zhu_yinyang || ''}）` : null)
     + cell('原始时间', ic.solar_datetime_original) + cell('校正后时间', ic.solar_datetime_corrected)
     + cell('出生地', `${ic.birth_place || ''}${ic.coordinates ? `（${ic.coordinates.lat}, ${ic.coordinates.lon}）` : ''}`)
-    + cell('时区/来源', `${ic.timezone || ''} ${ic.location_source || ''}`)
-    + cell('刑冲合会', Array.isArray(oc.xing_chong_he_hui) ? oc.xing_chong_he_hui.map((x) => typeof x === 'string' ? x : JSON.stringify(x)).join('；') : (oc.xing_chong_he_hui ? JSON.stringify(oc.xing_chong_he_hui) : null)) + '</div>';
+    + cell('时区/来源', [ic.timezone_meridian_note || ic.timezone, ic.location_source].filter(Boolean).join('｜'))
+    + cell('刑冲合会', Array.isArray(oc.xing_chong_he_hui) ? oc.xing_chong_he_hui.map((x) => typeof x === 'string' ? x : `${x.柱 || ''} ${x.关系 || ''}`.trim() || JSON.stringify(x)).join('；') : (oc.xing_chong_he_hui ? JSON.stringify(oc.xing_chong_he_hui) : null)) + '</div>';
   const dy = lc.da_yun_list || [];
   if (dy.length) {
     h += `<h2>大运</h2><p class="sub">起运 ${esc(lc.qi_yun_age)} 岁（${esc(lc.qi_yun_date)}）</p><table><tr><th></th>` + dy.map((x) => `<th>${esc(x.start_age)}–${esc(x.end_age)}</th>`).join('') + '</tr>';
-    h += '<tr><th>干支</th>' + dy.map((x) => `<td><b>${esc(x.gan_zhi)}</b><br><span class="ax">${esc(x.tian_gan_shi_shen)}/${(x.di_zhi_shi_shen || []).join('')}</span></td>`).join('') + '</tr></table>';
+    h += '<tr><th>干支</th>' + dy.map((x) => {
+      const ss = (x.tian_gan_shi_shen || (x.di_zhi_shi_shen || []).length)
+        ? `<br><span class="ax">${esc(x.tian_gan_shi_shen || '')}/${esc((x.di_zhi_shi_shen || []).join(''))}</span>`
+        : '';
+      return `<td><b>${esc(x.gan_zhi)}</b>${ss}</td>`;
+    }).join('') + '</tr>';
+    if (dy.some((x) => x.start_year && x.end_year)) {
+      h += '<tr><th>年段</th>' + dy.map((x) => `<td class="ax">${esc(x.start_year)}–${esc(x.end_year)}</td>`).join('') + '</tr>';
+    }
+    h += '</table>';
   }
-  return h;
+  return h + renderShensha(d.神煞层);
 }
 
 const RENDERS = {

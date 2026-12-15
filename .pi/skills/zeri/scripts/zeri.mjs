@@ -82,7 +82,7 @@ if (d1 < d0) die(`--to（${to}）早于 --from（${from}）`);
 const span = Math.round((d1 - d0) / DAY) + 1;
 if (span > 62) die(`区间 ${span} 天超过 62 天上限（择日看一个节气月足够，长区间请分段）`);
 
-// 命主信息（可选）：只用日支冲合关系与喜用神，不做整体命理推断
+// 命主信息（可选）：只用日支冲合关系与喜用神，不做整体命理推断；同时兼容 TS 与 bazi-solar 命盘 JSON
 let natal = null;
 const birthPath = get('birth');
 if (birthPath) {
@@ -90,8 +90,17 @@ if (birthPath) {
   if (!fs.existsSync(p)) die(`找不到命盘 JSON：${birthPath}`);
   const j = JSON.parse(fs.readFileSync(p, 'utf8'));
   const sz = j?.bazi?.siZhu || j?.data?.bazi?.siZhu;
-  if (!sz?.day?.zhi) die(`${birthPath} 里没有 bazi.siZhu.day.zhi，换 paipan 产出的命盘 JSON`);
-  natal = { 日支: sz.day.zhi, 年支: sz.year.zhi, 日干: sz.day.gan, 年干: sz.year.gan };
+  const oc = j?.original_chart || j?.data?.original_chart;
+  if (sz?.day?.zhi && sz?.year?.zhi) {
+    natal = { 日支: sz.day.zhi, 年支: sz.year.zhi, 日干: sz.day.gan, 年干: sz.year.gan };
+  } else if (oc?.day_pillar?.di_zhi?.value && oc?.year_pillar?.di_zhi?.value) {
+    natal = {
+      日支: oc.day_pillar.di_zhi.value, 年支: oc.year_pillar.di_zhi.value,
+      日干: oc.day_pillar.tian_gan.value, 年干: oc.year_pillar.tian_gan.value,
+    };
+  } else {
+    die(`${birthPath} 里没有可识别的四柱字段（需 bazi.siZhu 或 bazi-solar original_chart），换 paipan 产出的命盘 JSON`);
+  }
 }
 
 const { Solar } = loadLunar();

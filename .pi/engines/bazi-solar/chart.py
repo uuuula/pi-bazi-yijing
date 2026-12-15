@@ -266,7 +266,7 @@ def main():
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument('--json', help='JSON 字符串参数')
     g.add_argument('--json-file', help='从文件读取 JSON 参数')
-    ap.add_argument('--pretty', help='同 --json，但输出缩进美化')
+    g.add_argument('--pretty', help='同 --json，但输出缩进美化')
     ap.add_argument('--out', help='写入文件而不是标准输出')
     args = ap.parse_args()
 

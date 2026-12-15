@@ -14,7 +14,7 @@ compatibility: Node.js >= 18（校验脚本）；Python >= 3.9（重建经文）
 | `references/zhouyi-64.json` | 六十四卦卦辞 + 384(+2) 爻辞，结构化（按卦画 bits 索引） |
 | `references/zhouyi-64.md` | 同上，可读版，含来源与许可声明 |
 | `references/64-gua.md` | 八宫归属、世应、纳甲、卦体速查表（**由脚本生成**，不手抄） |
-| `cache/wikisource/` | 抓取的原始 wikitext（可重建，不入库） |
+| `.cache/yijing-classics/wikisource/` | 抓取的原始 wikitext（可重建，不入库） |
 
 ## 命令
 
